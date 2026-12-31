@@ -8,8 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dejavu</title>
 <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-DKkXDWAw.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C0rjZ9vS.css">
+  <script type="module" crossorigin src="./assets/index-CL4EhRQp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-pRIkiHLv.css">
 </head>
 <body>
 <main id="site-front" class="site-front">
@@ -112,7 +112,7 @@
                     <option value="new">Newest players</option>
                     <option value="kills" data-may="logs.events">Most kills</option>
                     <option value="deaths" data-may="logs.events">Most deaths</option>
-                    <option value="money" data-may="logs.money">Most money</option>
+                    <option value="money" data-may="logs.money">Highest net worth</option>
                     <option value="flags" data-may="flags.see">Most flags</option>
                 </select>
                 <button id="players-clear" class="ctl" title="Empty every filter" data-tip="Empty every filter">Clear</button>
@@ -132,7 +132,7 @@
                             <th data-sort="seen oldest">Last seen</th>
                             <th data-sort="played new">Time played</th>
                             <th data-sort="kills deaths" data-may="logs.events" class="num">Kills / deaths</th>
-                            <th data-sort="money" data-may="logs.money" class="num">Money</th>
+                            <th data-sort="money" data-may="logs.money" class="num">Net worth</th>
                             <th data-sort="flags" class="num">Flags</th>
                         </tr>
                     </thead>
@@ -205,6 +205,16 @@
                         <tbody id="characters-body"></tbody>
                     </table>
                     <div data-may="logs.money" id="characters-money" class="hidden"></div>
+                </div>
+                <div data-may="logs.money" class="profile-card hidden" id="profile-worth" data-of="player">
+                    <h2><span>Net worth</span><span id="worth-figure"></span><span class="hint" id="worth-at"></span></h2>
+                    <div id="worth-groups"></div>
+                    <div id="worth-over" class="hidden">
+                        <h3>By day</h3>
+                        <div id="worth-days"></div>
+                        <button type="button" id="worth-more" class="ghost small hidden"
+                            title="Every day recorded, or the last 30" data-tip="Every day recorded, or the last 30"></button>
+                    </div>
                 </div>
                 <div data-may="players.history" class="profile-card" id="profile-history" data-of="history">
                     <h2><span>History</span><button id="profile-filter-fold" class="ctl" title="Choose what the history shows, or look up a moment" data-tip="Choose what the history shows, or look up a moment">Filters</button><button id="profile-history-full" class="ctl" title="This history over the whole screen, with more rows a page"
