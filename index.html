@@ -8,8 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dejavu</title>
 <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-BIYS9_fs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BK5IwUfg.css">
+  <script type="module" crossorigin src="./assets/index-B1XZT-rl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-yr9xr43W.css">
 </head>
 <body>
 <main id="site-front" class="site-front">
@@ -80,14 +80,15 @@
                     <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
                 </header>
             <p class="hint" id="players-scope">Every player this server has recorded</p>
+            <div id="players-filter" class="pick-row"></div>
             <div class="toolbar">
+                <input id="players-search" type="text" maxlength="64"
+                       placeholder="Name, ID or FiveM name" autocomplete="off" title="Find a player" data-tip="Part of a character's name, a character ID, a FiveM name or a whole account number">
                 <input id="plate-search" type="text" maxlength="32"
                        placeholder="Plate or VIN" autocomplete="off"
                        title="Find who drove a plate or VIN"
                        data-tip="Find who drove a plate or VIN. Any part of it, then press Enter">
-                <input id="players-search" type="text" maxlength="64"
-                       placeholder="Name or character ID" autocomplete="off" title="Filter by name or character ID" data-tip="Filter by name or character ID">
-                <select id="players-seen" title="Filter by last seen" data-tip="Filter by last seen">
+                <select id="players-seen" title="When they were last seen" data-tip="When they were last seen">
                     <option value="0">Seen any time</option>
                     <option value="900">Last 15 minutes</option>
                     <option value="3600">Last hour</option>
@@ -97,22 +98,22 @@
                     <option value="2592000">Last 30 days</option>
                     <option value="range">Between two dates&hellip;</option>
                 </select>
-                <span id="players-range" class="hidden">
+                <span id="players-range" class="period hidden">
                     <button id="players-from" class="ctl dp-trigger"
                             title="Last seen from" data-tip="Last seen from">Any time</button>
                     <button id="players-to" class="ctl dp-trigger"
                             title="Last seen until" data-tip="Last seen until">Now</button>
                 </span>
-                <div id="players-activity" class="pick-row"></div>
-                <select id="players-sort" title="Sort this page" data-tip="Sort this page">
-                    <option value="lastSeen:-1">Recently seen first</option>
-                    <option value="lastSeen:1">Longest ago first</option>
-                    <option value="name:1">Name A to Z</option>
-                    <option value="name:-1">Name Z to A</option>
-                    <option value="stateId:1">Character ID ascending</option>
-                    <option value="kills:-1">Most kills</option>
-                    <option value="deaths:-1">Most deaths</option>
-                    <option value="sessions:-1">Most sessions</option>
+                <select id="players-sort" title="Sort every player" data-tip="Sort every player, not only this page">
+                    <option value="seen">Recently seen first</option>
+                    <option value="oldest">Longest ago first</option>
+                    <option value="name">Name A to Z</option>
+                    <option value="played">Most time played</option>
+                    <option value="new">Newest players</option>
+                    <option value="kills" data-may="logs.events">Most kills</option>
+                    <option value="deaths" data-may="logs.events">Most deaths</option>
+                    <option value="money" data-may="logs.money">Most money</option>
+                    <option value="flags" data-may="flags.see">Most flags</option>
                 </select>
                 <button id="players-clear" class="ctl" title="Empty every filter" data-tip="Empty every filter">Clear</button>
             </div>
@@ -127,12 +128,13 @@
                 <table class="listing">
                     <thead>
                         <tr>
-                            <th data-sort="name">Name</th>
-                            <th data-sort="stateId">Character ID</th>
-                            <th data-sort="lastSeen">Last seen</th>
-                            <th data-sort="sessions" class="num">Sessions</th>
-                            <th data-sort="deaths" class="num">Deaths</th>
-                            <th data-sort="kills" class="num">Kills</th>
+                            <th data-sort="name">Player</th>
+                            <th class="plain">Characters</th>
+                            <th data-sort="seen oldest">Last seen</th>
+                            <th data-sort="played new">Time played</th>
+                            <th data-sort="kills deaths" data-may="logs.events" class="num">Kills / deaths</th>
+                            <th data-sort="money" data-may="logs.money" class="num">Money</th>
+                            <th data-sort="flags" class="num">Flags</th>
                         </tr>
                     </thead>
                     <tbody id="players-body"></tbody>
@@ -167,7 +169,7 @@
                 <button class="ctl" data-part="player" title="Who they are, and what to do about them" data-tip="Who they are, their identifiers, and the watch list, case files, messages and logs">Player</button>
                 <button data-may="players.links" class="ctl" data-part="links" title="Who they spend time with, deal with and fight" data-tip="Who they spend time with, deal with and fight">Connections</button>
             </div>
-            <div class="profile-grid">
+            <div class="profile-grid" id="profile-grid">
                 <div class="profile-side">
                 <div class="profile-card" data-of="player">
                     <h2>Info</h2>
@@ -184,8 +186,10 @@
                                 data-tip="Add this player to a case file">Add to case</button>
                         <button data-may="logs.messages" id="profile-messages" class="ctl" title="What this player wrote and was sent"
                                 data-tip="What this player wrote and was sent, by conversation">Messages</button>
+                        <button data-may="logs.money" id="profile-money" class="ctl" title="Their money, in and out"
+                                data-tip="Every line of their money: how much, where from, and the balance after it">Money</button>
                         <button data-may="logs" id="profile-logs" class="ctl" title="Everything recorded about this player"
-                                data-tip="Every channel's rows about this player: money, items, jobs and the rest">Logs</button>
+                                data-tip="Everything recorded about this player">Logs</button>
                     </div>
                     <p data-may="watch.edit" class="hint" id="profile-watch-state">Get told when they do something</p>
                 </div>
@@ -195,12 +199,20 @@
                 </div>
                 <div data-may="players.links" class="profile-card" id="profile-links" data-of="links"></div>
                 </div>
+                <div class="profile-card hidden" id="profile-characters" data-of="player">
+                    <h2><span>Characters</span><span class="hint" id="characters-count">&nbsp;</span></h2>
+                    <table class="listing">
+                        <thead><tr id="characters-head"></tr></thead>
+                        <tbody id="characters-body"></tbody>
+                    </table>
+                    <div data-may="logs.money" id="characters-money" class="hidden"></div>
+                </div>
                 <div data-may="players.history" class="profile-card" id="profile-history" data-of="history">
                     <h2><span>History</span><button id="profile-filter-fold" class="ctl" title="Choose what the history shows, or look up a moment" data-tip="Choose what the history shows, or look up a moment">Filters</button><button id="profile-history-full" class="ctl" title="This history over the whole screen, with more rows a page"
                                 data-tip="This history over the whole screen, with more rows a page">Full screen</button></h2>
                     <div class="history-bar">
                         <label class="field grow" for="profile-search">
-                            <span>Search history</span>
+                            <span class="grow-name">Search history</span>
                             <input id="profile-search" type="text" maxlength="64" autocomplete="off"
                                    placeholder="Weapon, item, plate, player, street or words"
                                    title="Search every page of this player's history"
@@ -218,22 +230,9 @@
                         </div>
                     </div>
                     <div class="group filters hist-filters">
-                    <div id="profile-filters">
-                        <button class="ctl active" data-kind="all">All</button>
-                        <button class="ctl" data-kind="session" data-label="Sessions">Sessions</button>
-                        <button class="ctl" data-kind="death" data-label="Deaths">Deaths</button>
-                        <button class="ctl" data-kind="kill" data-label="Kills">Kills</button>
-                        <button class="ctl" data-kind="vehicle" data-label="Vehicles" data-alone="Getting in and out">Vehicles</button>
-                        <button class="ctl" data-kind="noclip"
-                                title="Noclip periods"
-                                data-tip="Noclip periods">Noclip</button>
-                        <button class="ctl" data-kind="outfit"
-                                title="Outfit changes"
-                                data-tip="Outfit changes">Outfits</button>
-                    </div>
                     <div id="profile-groups"></div>
                     <input id="profile-chip-find" class="hidden" type="text" placeholder="Find a filter" autocomplete="off" spellcheck="false"
-                           title="Type part of a group's or a channel's name" data-tip="Type part of a group's or a channel's name">
+                           title="Type part of a name to find it" data-tip="Type part of a name to find it">
                     </div>
                     <div class="group filters hist-filters hidden" id="profile-channels"></div>
                     <p class="hint hidden" id="profile-history-note">
@@ -272,35 +271,40 @@
                 </header>
             <p class="hint">Deaths grouped by place and time. Load opens one in the replay. Click the map to see who was at that spot and what happened there</p>
             <div class="incident-filters">
-                <label class="field">
-                    <span>From</span>
+                <select id="incidents-seen" title="When it happened" data-tip="When it happened">
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                    <option value="21600">Last 6 hours</option>
+                    <option value="86400" selected>Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="range">Between two dates&hellip;</option>
+                </select>
+                <span id="incidents-range" class="period hidden">
                     <button id="in-incident-from" class="ctl dp-trigger"
-                            title="Search start" data-tip="Search start. Clear for the last 24 hours">24 hours ago</button>
-                </label>
-                <label class="field">
-                    <span>To</span>
+                            title="Search from" data-tip="Search from">Any time</button>
                     <button id="in-incident-to" class="ctl dp-trigger"
-                            title="Search end" data-tip="Search end. Clear for the last 24 hours">Now</button>
-                </label>
+                            title="Search until" data-tip="Search until">Now</button>
+                </span>
                 <label class="field">
                     <span>Minimum deaths</span>
                     <input id="in-incident-least" type="number" min="2" max="50" value="3"
                            data-tip="Deaths needed to count as an incident">
                 </label>
                 <label class="field">
-                    <span>Deaths grouped within (meters)</span>
+                    <span>Grouped within (meters)</span>
                     <input id="in-incident-radius" type="number" min="10" max="500" step="10" value="100"
                            data-tip="Maximum distance between grouped deaths">
                 </label>
                 <label class="field">
-                    <span>Deaths grouped within (seconds)</span>
+                    <span>Grouped within (seconds)</span>
                     <input id="in-incident-window" type="number" min="10" max="3600" step="10" value="120"
                            data-tip="Maximum time between grouped deaths">
                 </label>
                 <div class="group">
                     <button id="btn-incidents-search" class="ctl" title="Search with these settings"
                             data-tip="Search with these settings">Search</button>
-                    <button id="btn-incidents-clear" class="ctl" title="Back to the last 24 hours" data-tip="Every setting back to where it was, and the last 24 hours">Clear</button>
+                    <button id="btn-incidents-clear" class="ctl" title="Empty every filter" data-tip="Every setting back to where it was, and the last 24 hours">Clear</button>
                 </div>
             </div>
             </div>
@@ -391,8 +395,8 @@
                     <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
                 </header>
                 <p class="hint">Unusual activity the detectors found, for an admin to judge. Replay opens the moment<span data-may="flags.review" class="in-game">; Confirm and Dismiss write down what you decided</span></p>
-                <div id="flag-status-chips" class="sb-tabs"></div>
-                <div id="flag-detector-chips" class="sb-tabs"></div>
+                <div id="flag-status-chips" class="pick-row"></div>
+                <div id="flag-detector-chips" class="pick-row"></div>
             </div>
             <div id="flags-body" class="card page-list">
                 <div class="card-head">
@@ -415,18 +419,30 @@
                     <h1>Logs</h1>
                     <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
                 </header>
-                <p class="hint">Messages, money, items and everything else, newest first</p>
-                <div id="logs-tabs" class="sb-tabs"></div>
+                <p class="hint">Everything that was recorded, newest first</p>
+                <div id="logs-tabs" class="pick-row"></div>
                 <div class="row watch-tools logs-tools">
-                    <input id="logs-who" type="text" maxlength="64" autocomplete="off" placeholder="Player: name or character ID"
-                           title="Whose logs" data-tip="Part of a name, or a whole character ID. Pick them from the list">
+                    <input id="logs-who" type="text" maxlength="64" autocomplete="off" placeholder="Player, character ID or account"
+                           title="Whose logs" data-tip="Part of a name, a whole character ID or a whole account number, a shared account's included. Pick them from the list">
                     <input id="logs-other" type="text" maxlength="64" autocomplete="off" placeholder="And this player"
                            title="Only what passed between the two" data-tip="A second player: only what passed between the two">
                     <input id="logs-q" type="text" maxlength="64" autocomplete="off" placeholder="Words, a number, a handle, a street"
-                           title="Search the words" data-tip="Any part of what was written, the number or handle it was sent from, or the street or area it happened in">
-                    <button id="logs-pick" class="ctl pick-open" title="Which apps and channels" data-tip="Which apps and channels, as many as you like">Every app</button>
-                    <button id="logs-from" class="ctl dp-trigger" title="From when" data-tip="From when, your local time">As far back as it goes</button>
+                           title="Search the words" data-tip="Any part of what was written, a drop's ID, a whole account number, the number or handle it was sent from, or the street or area it happened in">
+                    <button id="logs-pick" class="ctl pick-open" title="Which apps and kinds" data-tip="Which apps and kinds of line, as many as you like">All kinds</button>
+                    <select id="logs-seen" title="When it happened" data-tip="When it happened">
+                    <option value="0">Any time</option>
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                    <option value="21600">Last 6 hours</option>
+                    <option value="86400">Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="range">Between two dates&hellip;</option>
+                </select>
+                <span id="logs-range" class="period hidden">
+                    <button id="logs-from" class="ctl dp-trigger" title="From when" data-tip="From when, your local time">Any time</button>
                     <button id="logs-to" class="ctl dp-trigger" title="Until when" data-tip="Until when, your local time">Now</button>
+                    </span>
                     <button id="btn-logs-search" class="ctl" title="Ask the server again" data-tip="Search again with these filters">Search</button>
                     <button id="btn-logs-clear" class="ctl" title="Empty every filter" data-tip="Empty every filter">Clear</button>
                     <div id="logs-names" class="sb-rows hidden"></div>
@@ -477,8 +493,8 @@
                         <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
                     </header>
                     <p class="hint">One place for an investigation: the players, the moments, the notes and what was decided. Every admin sees every case</p>
+                    <div id="case-status" class="pick-row"></div>
                     <div class="row watch-tools">
-                        <div id="case-status" class="pick-row"></div>
                         <input id="case-search" type="text" maxlength="64" autocomplete="off" placeholder="Search titles, players or a character ID"
                                title="Search the cases" data-tip="A word from the title, part of a player's name, or a whole character ID">
                     </div>
@@ -558,7 +574,7 @@
                         </div>
                     </div>
                     <h3>Players</h3>
-                    <div id="case-players" class="sb-rows"></div>
+                    <div id="case-players" class="sb-rows sb-cards"></div>
                     </div>
                     </div>
                     <div class="card page-list">
@@ -566,7 +582,7 @@
                             <h2>Timeline</h2>
                             <div class="group"><button data-ic="refresh" id="btn-case-refresh" class="ctl" title="Refresh" data-tip="Ask the server for this case again">Refresh</button></div>
                         </div>
-                        <div id="case-timeline" class="sb-rows"></div>
+                        <div id="case-timeline" class="sb-rows sb-cards"></div>
                     </div>
                     <div class="card page-list">
                         <div class="card-head"><h2>Notes</h2></div>
@@ -640,7 +656,7 @@
                         <h2>Roles</h2>
                         <div class="group"><button data-ic="plus" id="btn-staff-role-new" class="ctl in-game" title="Make a role of your own" data-tip="Make a role of your own">New role</button></div>
                     </div>
-                    <div id="staff-roles" class="sb-rows"></div>
+                    <div id="staff-roles" class="sb-rows sb-cards"></div>
                 </div>
             </div>
         </div>
@@ -1024,9 +1040,9 @@
                     <label><input type="checkbox" class="evt-filter" data-evt="session"
                                   data-tip="Show connects, disconnects and spawns"> Sessions</label>
                     <span class="ix-pair"><label><input type="checkbox" class="evt-filter" data-evt="channel" checked
-                                  data-tip="Show /me lines and anything other resources record, on the timeline, the map and the event list"> Channels</label>
-                    <button id="btn-ch-groups" class="ghost small ix-more" title="Which groups and channels are shown"
-                            data-tip="Which groups and channels are shown. Lit while some are off">All</button></span>
+                                  data-tip="Show messages, money, items and everything else recorded, on the timeline, the map and the event list"> Logs</label>
+                    <button id="btn-ch-groups" class="ghost small ix-more" title="Which logs are shown"
+                            data-tip="Which logs are shown: Messages, Money, Combat and the rest, and the kinds in each. Lit while some are off">All</button></span>
                     <label><input type="checkbox" id="evt-on-map" checked
                                   data-tip="Draw event markers on the 2D map"> Markers on map</label>
                 </div>
@@ -1305,18 +1321,18 @@
             <div id="ix-list" class="ix-list"></div>
             <p id="ix-empty" class="hint hidden">No interactions between two players in this window</p>
             <div class="sb-buttons">
-                <button id="btn-ix-all" class="ctl" title="Every channel" data-tip="Draw every channel's lines">All</button>
-                <button id="btn-ix-none" class="ctl" title="No channel" data-tip="Draw no channel's lines (PvP keeps its own chip)">None</button>
+                <button id="btn-ix-all" class="ctl" title="Every kind" data-tip="Draw the lines of every kind">All</button>
+                <button id="btn-ix-none" class="ctl" title="No kind" data-tip="Draw none of them. PvP has its own chip">None</button>
             </div>
         </div>
         <div id="ch-pop" class="sb-float sb-pop ix-pop ch-pop hidden">
             <header>
-                <h2>Channels</h2>
+                <h2>Logs</h2>
                 <button data-ic="close" id="btn-ch-close" class="ghost win-close" title="Close" data-tip="Close"></button>
             </header>
             <input id="ch-find" type="text" placeholder="Find an item, a plate, a player, any word" autocomplete="off" spellcheck="false"
                    title="Search everything in this window"
-                   data-tip="Searches everything in this window: groups and channels by name, and every line by its words, items, weapons, plates and players">
+                   data-tip="Searches everything in this window: logs and kinds by name, and every line by its words, items, weapons, plates and players">
             <div id="ch-list" class="ix-list"></div>
             <p id="ch-note" class="hint hidden"></p>
             <div class="sb-buttons">
@@ -1350,9 +1366,9 @@
             <div class="field"><span>Alert me when they</span>
                 <div id="watch-rules" class="watch-rules"></div>
                 <div class="watch-add">
-                    <select id="watch-add-type" title="Kind of rule to add" data-tip="Channel: a recorded line such as an item move. Event: a kill, a death, a vehicle and so on. Zone: entering a circle on the map. Any: everything they do (noisy)">
+                    <select id="watch-add-type" title="Kind of rule to add" data-tip="Log line: a message, money, an item and everything else in the logs. Event: a kill, a death, a vehicle and so on. Zone: entering a circle on the map. Any: everything they do (noisy)">
                         <option value="event">Event</option>
-                        <option value="channel">Channel line</option>
+                        <option value="channel">Log line</option>
                         <option value="zone">Enter a zone</option>
                         <option value="any">Anything</option>
                     </select>
