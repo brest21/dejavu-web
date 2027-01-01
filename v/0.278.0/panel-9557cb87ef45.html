@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://brest21.github.io/dejavu-web/ 'wasm-unsafe-eval'; style-src 'self' https://brest21.github.io/dejavu-web/ 'unsafe-inline'; style-src-attr 'unsafe-inline'; img-src 'self' https://brest21.github.io/dejavu-web/ data: blob:; font-src 'self' https://brest21.github.io/dejavu-web/; connect-src 'self' https://brest21.github.io/dejavu-web/; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dejavu</title>
+<link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/panel-BRCSvMhz.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/version-elzOEjZ7.js">
+  <link rel="stylesheet" crossorigin href="../../assets/version-BSfDVZlK.css">
+  <link rel="stylesheet" crossorigin href="../../assets/panel-l5r4NTrR.css">
+</head>
+<body>
+<template id="panel-page">
+<div id="root" class="hidden">
+    <section id="screen-menu" class="screen">
+        <div class="menu panel">
+            <header>
+                <h1>dejavu</h1>
+                <button data-ic="close" id="btn-menu-close" class="ghost win-close in-game" title="Close dejavu" data-tip="Close dejavu"></button>
+            </header>
+            <nav>
+                <button data-may="players.list" data-ic="players" class="menu-item" data-goto="players">
+                    <strong>Players list</strong>
+                    <span>Everyone recorded, online or offline</span>
+                </button>
+                <button data-may="replay.map" data-ic="map" class="menu-item" data-goto="map">
+                    <strong>2D map</strong>
+                    <span>Routes and positions on the map</span>
+                </button>
+                <button data-may="incidents" data-ic="incidents" class="menu-item" data-goto="incidents">
+                    <strong>Incidents</strong>
+                    <span>Deaths grouped by place and time</span>
+                </button>
+                <button data-may="watch.see" data-ic="watch" class="menu-item" data-goto="watch">
+                    <strong>Watch list</strong>
+                    <span>Players on watch, and what they did</span>
+                </button>
+                <button data-may="logs" data-ic="logs" class="menu-item" data-goto="logs">
+                    <strong>Logs</strong>
+                    <span>Messages, money, items and everything else</span>
+                </button>
+                <button data-may="flags.see" data-ic="flags" id="menu-flags" class="menu-item" data-goto="flags"
+                        title="Unusual activity found automatically" data-tip="Unusual activity found automatically">
+                    <strong>Flags</strong>
+                    <span>Unusual activity found automatically</span>
+                    <em id="flags-badge" class="menu-badge hidden">0</em>
+                </button>
+                <button data-may="cases.see" data-ic="cases" class="menu-item" data-goto="cases">
+                    <strong>Case files</strong>
+                    <span>Moments, players and notes in one place</span>
+                </button>
+                <button data-may="audit" data-ic="audit" class="menu-item" data-goto="audit">
+                    <strong>Audit log</strong>
+                    <span>Who viewed which replays</span>
+                </button>
+                <button data-may="settings.see" data-ic="settings" class="menu-item" data-goto="settings">
+                    <strong>Settings</strong>
+                    <span>Server settings and your preferences</span>
+                </button>
+                <button data-ic="access" data-may="owner" class="menu-item" data-goto="staff">
+                    <strong>Permissions</strong>
+                    <span>Who may use what</span>
+                </button>
+            </nav>
+            <p class="menu-foot" id="menu-status"></p>
+        </div>
+    </section>
+    <section id="screen-players" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Players list</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+            <p class="hint" id="players-scope">Every player this server has recorded</p>
+            <div id="players-filter" class="pick-row"></div>
+            <div class="toolbar">
+                <input id="players-search" type="text" maxlength="64"
+                       placeholder="Name, ID or FiveM name" autocomplete="off" title="Find a player" data-tip="Part of a character's name, a character ID, a FiveM name or a whole account number">
+                <input id="plate-search" type="text" maxlength="32"
+                       placeholder="Plate or VIN" autocomplete="off"
+                       title="Find who drove a plate or VIN"
+                       data-tip="Find who drove a plate or VIN. Any part of it, then press Enter">
+                <select id="players-seen" title="When they were last seen" data-tip="When they were last seen">
+                    <option value="0">Seen any time</option>
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                    <option value="21600">Last 6 hours</option>
+                    <option value="86400">Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="range">Between two dates&hellip;</option>
+                </select>
+                <span id="players-range" class="period hidden">
+                    <button id="players-from" class="ctl dp-trigger"
+                            title="Last seen from" data-tip="Last seen from">Any time</button>
+                    <button id="players-to" class="ctl dp-trigger"
+                            title="Last seen until" data-tip="Last seen until">Now</button>
+                </span>
+                <select id="players-sort" title="Sort every player" data-tip="Sort every player, not only this page">
+                    <option value="seen">Recently seen first</option>
+                    <option value="oldest">Longest ago first</option>
+                    <option value="name">Name A to Z</option>
+                    <option value="played">Most time played</option>
+                    <option value="new">Newest players</option>
+                    <option value="kills" data-may="logs.events">Most kills</option>
+                    <option value="deaths" data-may="logs.events">Most deaths</option>
+                    <option value="money" data-may="logs.money">Most money</option>
+                    <option value="flags" data-may="flags.see">Most flags</option>
+                </select>
+                <button id="players-clear" class="ctl" title="Empty every filter" data-tip="Empty every filter">Clear</button>
+            </div>
+            </div>
+            <div class="card page-list">
+            <div class="card-head">
+                <h2>Players</h2>
+                <span class="hint" id="players-count">&nbsp;</span>
+                <div class="group"><button data-ic="refresh" id="players-refresh" class="ctl" title="Refresh" data-tip="Reload the player list">Refresh</button></div>
+            </div>
+            <div class="table-wrap">
+                <table class="listing">
+                    <thead>
+                        <tr>
+                            <th data-sort="name">Player</th>
+                            <th data-sort="seen oldest">Last seen</th>
+                            <th data-sort="played new">Time played</th>
+                            <th data-sort="kills deaths" data-may="logs.events" class="num">Kills / deaths</th>
+                            <th data-sort="money" data-may="logs.money" class="num">Money</th>
+                            <th data-sort="flags" class="num">Flags</th>
+                        </tr>
+                    </thead>
+                    <tbody id="players-body"></tbody>
+                </table>
+            </div>
+            <div class="pager" id="players-pager">
+                <button data-ic="prev" id="players-prev" class="ghost small"
+                        title="Previous page" data-tip="Previous page">Prev</button>
+                <span id="players-pages" class="hint"></span>
+                <button data-ic="next" id="players-next" class="ic-after ghost small"
+                        title="Next page" data-tip="Next page">Next</button>
+            </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-profile" class="screen hidden">
+        <div class="page panel">
+            <header>
+                <h1 id="profile-name">Player</h1>
+                <button data-ic="close" id="profile-close" class="panel-close win-close"
+                        title="Close profile"
+                        data-tip="Close profile"></button>
+                <div class="group">
+                    <button data-ic="map" id="profile-back-replay" class="ghost back hidden win-back"
+                            title="Back to the replay"
+                            data-tip="Back to the replay"></button>
+                    <button data-ic="back" class="ghost back win-back" data-goto="players" title="Back to the players list" data-tip="Back to the players list"></button>
+                </div>
+            </header>
+            <div class="sb-tabs" id="profile-tabs">
+                <button data-may="players.history" class="ctl active" data-part="history" title="What happened to this player" data-tip="What happened to this player">History</button>
+                <button class="ctl" data-part="player" title="Who they are, and what to do about them" data-tip="Who they are, their identifiers, and the watch list, case files, messages and logs">Player</button>
+                <button data-may="players.links" class="ctl" data-part="links" title="Who they spend time with, deal with and fight" data-tip="Who they spend time with, deal with and fight">Connections</button>
+            </div>
+            <div class="profile-grid" id="profile-grid">
+                <div class="profile-side">
+                <div class="profile-card" data-of="player">
+                    <h2>Info</h2>
+                    <table class="kv" id="profile-info"></table>
+                </div>
+                <div class="profile-card" id="profile-acts" data-of="player">
+                    <h2>Actions</h2>
+                    <div class="group">
+                        <button data-may="replay.map" id="profile-2d" class="ctl" title="Open their last position on the 2D map" data-tip="Open their last position on the 2D map">Open in 2D</button>
+                        <button data-may="replay.world" id="profile-3d" class="ctl in-game" title="Open their last position in the 3D view" data-tip="Open their last position in the 3D view">Open in 3D</button>
+                        <button data-may="watch.edit" id="profile-watch" class="ctl" title="Put this player on the watch list"
+                                data-tip="Put this player on the watch list: choose what they do that alerts you, in the panel, on Discord or both">Watch</button>
+                        <button data-may="cases.edit" id="profile-case" class="ctl" title="Add this player to a case file"
+                                data-tip="Add this player to a case file">Add to case</button>
+                        <button data-may="logs.messages" id="profile-messages" class="ctl" title="What this player wrote and was sent"
+                                data-tip="What this player wrote and was sent, by conversation">Messages</button>
+                        <button data-may="logs.money" id="profile-money" class="ctl" title="Their money, in and out"
+                                data-tip="Every line of their money: how much, where from, and the balance after it">Money</button>
+                        <button data-may="logs" id="profile-logs" class="ctl" title="Everything recorded about this player"
+                                data-tip="Everything recorded about this player">Logs</button>
+                    </div>
+                    <p data-may="watch.edit" class="hint" id="profile-watch-state">Get told when they do something</p>
+                </div>
+                <div data-may="players.ids" class="profile-card" data-of="player">
+                    <h2><span>Identifiers</span><button id="profile-copy-ids" class="ctl" title="Copy all of them, one per line" data-tip="Copy all of them, one per line">Copy all</button></h2>
+                    <table class="kv" id="profile-identifiers"></table>
+                </div>
+                <div data-may="players.links" class="profile-card" id="profile-links" data-of="links"></div>
+                </div>
+                <div class="profile-card hidden" id="profile-characters" data-of="player">
+                    <h2><span>Characters</span><span class="hint" id="characters-count">&nbsp;</span></h2>
+                    <table class="listing">
+                        <thead><tr id="characters-head"></tr></thead>
+                        <tbody id="characters-body"></tbody>
+                    </table>
+                </div>
+                <div data-may="players.history" class="profile-card" id="profile-history" data-of="history">
+                    <h2><span>History</span><button id="profile-filter-fold" class="ctl" title="Choose what the history shows, or look up a moment" data-tip="Choose what the history shows, or look up a moment">Filters</button><button id="profile-history-full" class="ctl" title="This history over the whole screen, with more rows a page"
+                                data-tip="This history over the whole screen, with more rows a page">Full screen</button></h2>
+                    <div class="history-bar">
+                        <label class="field grow" for="profile-search">
+                            <span class="grow-name">Search history</span>
+                            <input id="profile-search" type="text" maxlength="64" autocomplete="off"
+                                   placeholder="Weapon, item, plate, player, street or words"
+                                   title="Search every page of this player's history"
+                                   data-tip="Searches every page: events and weapons by name, items by name or code, plates and VINs, the other players by name or character ID, everything written on a channel, outfit changes, and what happened on a street or in an area. The filters under it narrow it further">
+                        </label>
+                        <div class="field at-field">
+                            <span>Where were they at</span>
+                            <div class="group">
+                                <button id="profile-at" class="ctl dp-trigger"
+                                        title="A moment to look up" data-tip="A moment to look up">Pick a time</button>
+                                <button id="profile-at-find" class="ctl"
+                                        title="Where they were at that moment"
+                                        data-tip="Where they were at that moment">Look up</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="group filters hist-filters">
+                    <div id="profile-groups"></div>
+                    <input id="profile-chip-find" class="hidden" type="text" placeholder="Find a filter" autocomplete="off" spellcheck="false"
+                           title="Type part of a name to find it" data-tip="Type part of a name to find it">
+                    </div>
+                    <div class="group filters hist-filters hidden" id="profile-channels"></div>
+                    <p class="hint hidden" id="profile-history-note">
+                        Showing the most recent rows only. Raise
+                        Config.Storage.profileEvents to page back further</p>
+                    <p class="hint hidden" id="profile-search-note"></p>
+                    <div class="table-wrap" id="profile-history-wrap">
+                        <table class="listing" id="profile-history-table">
+                            <thead><tr>
+                                <th data-hsort="ts">Time</th>
+                                <th data-hsort="type">Event</th>
+                                <th data-hsort="detail">Detail</th>
+                                <th data-hsort="pos">Position</th>
+                                <th></th>
+                            </tr></thead>
+                            <tbody id="profile-events"></tbody>
+                        </table>
+                    </div>
+                    <div class="pager" id="profile-pager">
+                        <button data-ic="prev" id="profile-prev" class="ghost small"
+                                title="Previous page" data-tip="Previous page">Prev</button>
+                        <span id="profile-pages" class="hint"></span>
+                        <button data-ic="next" id="profile-next" class="ic-after ghost small"
+                                title="Next page" data-tip="Next page">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-incidents" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Incidents</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+            <p class="hint">Deaths grouped by place and time. Load opens one in the replay. Click the map to see who was at that spot and what happened there</p>
+            <div class="incident-filters">
+                <select id="incidents-seen" title="When it happened" data-tip="When it happened">
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                    <option value="21600">Last 6 hours</option>
+                    <option value="86400" selected>Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="range">Between two dates&hellip;</option>
+                </select>
+                <span id="incidents-range" class="period hidden">
+                    <button id="in-incident-from" class="ctl dp-trigger"
+                            title="Search from" data-tip="Search from">Any time</button>
+                    <button id="in-incident-to" class="ctl dp-trigger"
+                            title="Search until" data-tip="Search until">Now</button>
+                </span>
+                <label class="field">
+                    <span>Minimum deaths</span>
+                    <input id="in-incident-least" type="number" min="2" max="50" value="3"
+                           data-tip="Deaths needed to count as an incident">
+                </label>
+                <label class="field">
+                    <span>Grouped within (meters)</span>
+                    <input id="in-incident-radius" type="number" min="10" max="500" step="10" value="100"
+                           data-tip="Maximum distance between grouped deaths">
+                </label>
+                <label class="field">
+                    <span>Grouped within (seconds)</span>
+                    <input id="in-incident-window" type="number" min="10" max="3600" step="10" value="120"
+                           data-tip="Maximum time between grouped deaths">
+                </label>
+                <div class="group">
+                    <button id="btn-incidents-search" class="ctl" title="Search with these settings"
+                            data-tip="Search with these settings">Search</button>
+                    <button id="btn-incidents-clear" class="ctl" title="Empty every filter" data-tip="Every setting back to where it was, and the last 24 hours">Clear</button>
+                </div>
+            </div>
+            </div>
+            <div id="incident-split">
+                <div class="card page-list">
+                <div class="card-head">
+                    <h2>Grouped deaths</h2>
+                    <span class="hint" id="incident-count">&nbsp;</span>
+                    <div class="group"><button data-ic="refresh" id="btn-incidents-refresh" class="ctl" title="Refresh" data-tip="Ask the server again">Refresh</button></div>
+                </div>
+                <div class="table-wrap">
+                <table id="incident-table" class="listing">
+                    <thead><tr><th>When</th><th>Deaths</th><th>Who</th><th>Where</th><th></th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <div id="incident-report" class="hidden">
+                    <h3>At the pin</h3>
+                    <p class="hint" id="incident-report-summary"></p>
+                    <h3>Who was here</h3>
+                    <table id="incident-people" class="listing">
+                        <thead><tr><th>Arrived</th><th>Left</th><th>Name</th><th>Closest</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                    <h3>What happened</h3>
+                    <table id="incident-events" class="listing">
+                        <thead><tr><th>Time</th><th>Event</th><th>Detail</th><th>Position</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div></div></div>
+                <div id="incident-map" class="card">
+                    <div class="card-head"><h2>Map</h2>
+                        <span class="hint" id="incident-map-hint">Scroll to zoom, drag to pan, click to search a spot</span></div>
+                    <div class="incident-map-tools">
+                        <label class="field">
+                            <span>Pin radius (meters)</span>
+                            <input id="in-incident-pin-radius" type="number" min="25" max="2000" step="25" value="200"
+                                   data-tip="Search radius around the pin">
+                        </label>
+                        <label class="field">
+                            <span>Name or character ID</span>
+                            <input id="in-incident-who" type="text" placeholder="Any" autocomplete="off"
+                                   data-tip="Only incidents involving this name or character ID">
+                        </label>
+                        <button id="btn-incident-clear-pin" class="ctl hidden"
+                                title="Remove the pin and search the whole map"
+                                data-tip="Remove the pin and search the whole map">Clear pin</button>
+                    </div>
+                    <canvas id="incident-canvas" width="700" height="700"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-watch" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Watch list</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+            <p class="hint">Players on watch and what set them off. Add one from a player's profile. Click a hit to replay it</p>
+            </div>
+            <div id="watch-split">
+                <div class="card page-list">
+                    <div class="card-head">
+                        <h2>Watches</h2>
+                        <span class="hint" id="watch-count">&nbsp;</span>
+                        <div class="group"><button data-ic="refresh" id="btn-watch-refresh" class="ctl" title="Refresh" data-tip="Ask the server for the watches and hits again">Refresh</button></div>
+                    </div>
+                    <div id="watch-rows" class="sb-rows sb-cards"></div>
+                </div>
+                <div class="card page-list">
+                    <div class="card-head">
+                        <h2 id="watch-hits-title">Recent hits</h2>
+                        <span class="hint" id="watch-hits-count">&nbsp;</span>
+                        <div class="group"><button id="btn-watch-all-hits" class="ctl" title="Hits from every watch"
+                                data-tip="Show the hits of every watch">All hits</button></div>
+                    </div>
+                    <div id="watch-hits" class="sb-rows sb-cards"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-flags" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Flags</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+                <p class="hint">Unusual activity the detectors found, for an admin to judge. Replay opens the moment<span data-may="flags.review">; Confirm and Dismiss write down what you decided</span></p>
+                <div id="flag-status-chips" class="pick-row"></div>
+                <div id="flag-detector-chips" class="pick-row"></div>
+            </div>
+            <div id="flags-body" class="card page-list">
+                <div class="card-head">
+                    <h2>Flags</h2>
+                    <span class="hint" id="flags-count">&nbsp;</span>
+                    <div class="group"><button data-ic="refresh" id="btn-flags-refresh" class="ctl" title="Refresh" data-tip="Ask the server for the flags again">Refresh</button></div>
+                </div>
+                <div id="flag-rows" class="sb-rows sb-cards"></div>
+                <div class="pager">
+                    <button id="btn-flags-more" class="ctl hidden" title="The next 50, older"
+                            data-tip="List the next 50 flags, older than these">Load more</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-logs" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Logs</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+                <p class="hint">Everything that was recorded, newest first</p>
+                <div id="logs-tabs" class="pick-row"></div>
+                <div class="row watch-tools logs-tools">
+                    <input id="logs-who" type="text" maxlength="64" autocomplete="off" placeholder="Player, character ID or account"
+                           title="Whose logs" data-tip="Part of a name, a whole character ID or a whole account number, a shared account's included. Pick them from the list">
+                    <input id="logs-other" type="text" maxlength="64" autocomplete="off" placeholder="And this player"
+                           title="Only what passed between the two" data-tip="A second player: only what passed between the two">
+                    <input id="logs-q" type="text" maxlength="64" autocomplete="off" placeholder="Words, a number, a handle, a street"
+                           title="Search the words" data-tip="Any part of what was written, a drop's ID, a whole account number, the number or handle it was sent from, or the street or area it happened in">
+                    <button id="logs-pick" class="ctl pick-open" title="Which apps and kinds" data-tip="Which apps and kinds of line, as many as you like">All kinds</button>
+                    <select id="logs-seen" title="When it happened" data-tip="When it happened">
+                    <option value="0">Any time</option>
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                    <option value="21600">Last 6 hours</option>
+                    <option value="86400">Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="range">Between two dates&hellip;</option>
+                </select>
+                <span id="logs-range" class="period hidden">
+                    <button id="logs-from" class="ctl dp-trigger" title="From when" data-tip="From when, your local time">Any time</button>
+                    <button id="logs-to" class="ctl dp-trigger" title="Until when" data-tip="Until when, your local time">Now</button>
+                    </span>
+                    <button id="btn-logs-search" class="ctl" title="Ask the server again" data-tip="Search again with these filters">Search</button>
+                    <button id="btn-logs-clear" class="ctl" title="Empty every filter" data-tip="Empty every filter">Clear</button>
+                    <div id="logs-names" class="sb-rows hidden"></div>
+                </div>
+            </div>
+                <div id="logs-split">
+                    <div class="card page-list">
+                        <div class="card-head">
+                            <h2>Logs</h2>
+                            <span class="hint" id="logs-count">&nbsp;</span>
+                            <div class="group">
+                                <button id="btn-logs-copy" class="ctl" disabled title="Copy what is listed as text"
+                                        data-tip="Copy what is listed as text for a Discord ticket. It goes on the audit log">Copy as text</button>
+                                <button data-ic="refresh" id="btn-logs-refresh" class="ctl" title="Refresh" data-tip="Ask the server again">Refresh</button>
+                            </div>
+                        </div>
+                        <div id="logs-rows" class="sb-rows"></div>
+                        <div class="pager">
+                            <button id="btn-logs-more" class="ctl hidden" title="Older ones" data-tip="Go on from here, further back">Load more</button>
+                        </div>
+                    </div>
+                    <div class="card page-list hidden" id="logs-talk">
+                        <div class="card-head">
+                            <h2 id="logs-talk-title">Conversation</h2>
+                            <span class="hint" id="logs-talk-said">&nbsp;</span>
+                            <div class="group">
+                                <button data-may="cases.edit" id="btn-logs-talk-case" class="ctl" title="Copy the lines shown into a case file"
+                                        data-tip="Copy the lines shown, the newest 200 at most, into a case file, where they stay after the log expires">Add to case</button>
+                                <button id="btn-logs-talk-copy" class="ctl" title="Copy the lines shown as text"
+                                        data-tip="Copy the lines shown as text for a Discord ticket. It goes on the audit log">Copy as text</button>
+                                <button id="btn-logs-talk-close" class="ctl" title="Close the conversation" data-tip="Close the conversation, and the list has the whole width again">Close</button>
+                            </div>
+                        </div>
+                        <div id="logs-talk-people" class="logs-people"></div>
+                        <button id="btn-logs-older" class="ctl hidden" title="Earlier lines" data-tip="Earlier lines of this conversation">Older</button>
+                        <div id="logs-lines" class="sb-rows"></div>
+                        <button id="btn-logs-newer" class="ctl hidden" title="Later lines" data-tip="Later lines of this conversation">Newer</button>
+                    </div>
+                </div>
+        </div>
+    </section>
+    <section id="screen-cases" class="screen hidden">
+        <div class="page panel">
+            <div id="cases-list">
+                <div class="card page-top">
+                    <header>
+                        <h1>Case files</h1>
+                        <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                    </header>
+                    <p class="hint">One place for an investigation: the players, the moments, the notes and what was decided. Every admin sees every case</p>
+                    <div id="case-status" class="pick-row"></div>
+                    <div class="row watch-tools">
+                        <input id="case-search" type="text" maxlength="64" autocomplete="off" placeholder="Search titles, players or a character ID"
+                               title="Search the cases" data-tip="A word from the title, part of a player's name, or a whole character ID">
+                    </div>
+                    <div id="case-new" class="row watch-tools hidden">
+                        <input id="case-new-title" type="text" maxlength="120" autocomplete="off" placeholder="What the case is about"
+                               title="The new case's title" data-tip="What the case is about. It can be changed later">
+                        <button id="btn-case-create" class="ctl active" title="Make the case and open it" data-tip="Make the case and open it">Make case</button>
+                        <span id="case-new-err" class="sb-note hidden"></span>
+                    </div>
+                </div>
+                <div class="card page-list">
+                    <div class="card-head">
+                        <h2>Cases</h2>
+                        <span class="hint" id="case-count">&nbsp;</span>
+                        <div class="group">
+                            <button data-may="cases.edit" id="btn-case-new" class="ctl" title="Make an empty case" data-tip="Make an empty case, then add to it from profiles and replays">New case</button>
+                            <button data-ic="refresh" id="btn-cases-refresh" class="ctl" title="Refresh" data-tip="Ask the server for the cases again">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="case-rows" class="sb-rows sb-cards"></div>
+                    <div id="case-pager" class="pager hidden">
+                        <button data-ic="prev" id="btn-cases-prev" class="ghost small" disabled title="Previous page" data-tip="More recently changed cases">Prev</button>
+                        <span class="hint" id="case-page-n"></span>
+                        <button data-ic="next" id="btn-cases-next" class="ic-after ghost small" disabled title="Next page" data-tip="Cases changed longer ago">Next</button>
+                    </div>
+                </div>
+            </div>
+            <div id="case-one" class="hidden">
+                <div class="card page-top">
+                    <header>
+                        <h1>Case file</h1>
+                        <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                    </header>
+                    <div class="row watch-tools">
+                        <button id="btn-case-back" class="ctl" title="Back to the list of cases" data-tip="Back to the list of cases">All cases</button>
+                        <button id="btn-case-copy" class="ctl" title="Copy the whole case as text for a Discord ticket"
+                                data-tip="Copy the whole case as text for a Discord ticket, with links that open each moment. It goes on the audit log">Copy as text</button>
+                        <label class="case-check"><input type="checkbox" id="case-copy-ids"
+                               title="Put character IDs and identifiers in the copied text"
+                               data-tip="On, the copied text carries every player's character ID and identifiers. Off, it is names only, in the notes too"> With identifiers</label>
+                        <span id="case-said" class="sb-note hidden"></span>
+                    </div>
+                </div>
+                <div class="case-split">
+                    <div class="card page-list" id="case-about">
+                    <div class="card-head"><h2>Case <span id="case-state" class="case-state">Open</span></h2></div>
+                    <div class="card-body">
+                    <div class="case-head">
+                        <h2 id="case-title">Case file</h2>
+                        <p class="hint" id="case-meta">&nbsp;</p>
+                        <p id="case-verdict" class="case-verdict hidden"></p>
+                        <p id="case-summary" class="case-summary"></p>
+                        <div id="case-edit" class="sb-form hidden">
+                            <label class="field"><span>Title</span>
+                                <input id="case-in-title" type="text" maxlength="120" autocomplete="off" title="What the case is about" data-tip="What the case is about"></label>
+                            <label class="field"><span>Summary</span>
+                                <textarea id="case-in-summary" maxlength="2000" rows="8" data-tip="What happened, in short. Up to 2000 characters"></textarea></label>
+                            <div class="sb-buttons">
+                                <button id="btn-case-cancel" class="ctl" title="Leave it as it was" data-tip="Leave the title and summary as they were">Cancel</button>
+                                <button id="btn-case-save" class="ctl active" title="Save for every admin" data-tip="Save the title and summary for every admin">Save</button>
+                            </div>
+                        </div>
+                        <div id="case-close" class="sb-form hidden">
+                            <label class="field"><span>Verdict</span>
+                                <textarea id="case-in-verdict" maxlength="500" rows="4" placeholder="What was decided, and why"
+                                          data-tip="What was decided, and why. Needed to close a case; up to 500 characters"></textarea></label>
+                            <div class="sb-buttons">
+                                <button id="btn-case-close-cancel" class="ctl" title="Leave the case open" data-tip="Leave the case open">Cancel</button>
+                                <button id="btn-case-do-close" class="ctl active" title="Close the case with this verdict" data-tip="Close the case with this verdict. It can be reopened">Close case</button>
+                            </div>
+                        </div>
+                        <div id="case-acts" class="watch-acts hidden">
+                            <button data-may="cases.edit" id="btn-case-edit" class="ctl" title="Change the title and summary" data-tip="Change the title and summary">Edit</button>
+                            <button data-may="cases.edit" id="btn-case-close" class="ctl" title="Decide the case and close it" data-tip="Write the verdict and close the case">Close case</button>
+                            <button data-may="cases.edit" id="btn-case-reopen" class="ctl hidden" title="Open it again, to add to it or change it" data-tip="Open it again, to add to it or change it. The verdict is kept to start from">Reopen</button>
+                            <button data-may="cases.delete" id="btn-case-delete" class="ctl sb-danger" title="Delete the case for every admin" data-tip="Delete the case and everything written in it, for every admin. Recordings, bookmarks and locks stay. Asks once more">Delete</button>
+                        </div>
+                    </div>
+                    <h3>Players</h3>
+                    <div id="case-players" class="sb-rows sb-cards"></div>
+                    </div>
+                    </div>
+                    <div class="card page-list">
+                        <div class="card-head">
+                            <h2>Timeline</h2>
+                            <div class="group"><button data-ic="refresh" id="btn-case-refresh" class="ctl" title="Refresh" data-tip="Ask the server for this case again">Refresh</button></div>
+                        </div>
+                        <div id="case-timeline" class="sb-rows sb-cards"></div>
+                    </div>
+                    <div class="card page-list">
+                        <div class="card-head"><h2>Notes</h2></div>
+                        <div id="case-notes" class="sb-rows sb-cards"></div>
+                        <div data-may="cases.edit" id="case-note-add" class="sb-form case-note-add hidden">
+                            <textarea id="case-note-new" maxlength="2000" rows="2" placeholder="Write a note for whoever reads this case"
+                                      data-tip="A note about the case as a whole. To write about one moment, use Add note on it"></textarea>
+                            <button id="btn-case-note" class="ctl" title="Add this note to the case" data-tip="Add this note to the case">Add note</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-audit" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Audit log</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+                <p class="hint">Everything an admin looked at, newest first</p>
+                <div id="audit-kinds" class="pick-row"></div>
+            </div>
+            <div class="card page-list">
+                <div class="card-head">
+                    <h2>Viewed</h2>
+                    <span class="hint" id="audit-count">&nbsp;</span>
+                    <div class="group"><button data-ic="refresh" id="btn-audit-refresh" class="ctl" title="Refresh" data-tip="Ask the server again">Refresh</button></div>
+                </div>
+                <div class="table-wrap"><table id="audit-table" class="listing">
+                    <thead><tr><th>When</th><th>Viewer</th><th>What</th><th>Window</th><th>Where</th><th class="num">Players</th></tr></thead>
+                    <tbody></tbody>
+                </table></div>
+                <div class="pager">
+                    <button id="btn-audit-more" class="ctl" title="Load 40 more entries" data-tip="Load 40 more entries">Load more</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-staff" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Permissions</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+                <p class="hint">Who may use what. A change counts at once, in the game and on the website</p>
+                <div class="toolbar">
+                    <input id="staff-find" type="text" maxlength="64" placeholder="Name or character ID" autocomplete="off"
+                           title="Find somebody on this list" data-tip="Find somebody on this list, by name or character ID">
+                </div>
+            </div>
+            <div id="staff-split">
+                <div class="card page-list">
+                    <div class="card-head">
+                        <h2>People</h2>
+                        <span class="hint" id="staff-count">&nbsp;</span>
+                        <div class="group">
+                            <button data-ic="useradd" id="btn-staff-add" class="ctl" title="Give somebody permissions" data-tip="Give somebody permissions, online or not">Add someone</button>
+                            <button data-ic="refresh" id="btn-staff-refresh" class="ctl" title="Refresh" data-tip="Ask the server again">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap"><table id="staff-table" class="listing">
+                        <thead><tr><th>Name</th><th>Role</th><th>Access</th><th>Last seen</th><th>Added by</th><th></th></tr></thead>
+                        <tbody id="staff-body"></tbody>
+                    </table></div>
+                </div>
+                <div class="card page-list">
+                    <div class="card-head">
+                        <h2>Roles</h2>
+                        <div class="group"><button data-ic="plus" id="btn-staff-role-new" class="ctl" title="Make a role of your own" data-tip="Make a role of your own">New role</button></div>
+                    </div>
+                    <div id="staff-roles" class="sb-rows sb-cards"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-settings" class="screen hidden">
+        <div class="page panel">
+            <div class="card page-top">
+                <header>
+                    <h1>Settings</h1>
+                    <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+                </header>
+                <p class="hint">Hover a setting for what it does. A badge beside a label says when a saved change lands; the read only sections say where each of those is set</p>
+            </div>
+            <div class="card page-list">
+                <div class="card-head">
+                    <h2>Settings</h2>
+                    <span class="hint message" id="settings-status"></span>
+                    <div class="group">
+                        <button id="settings-revert" class="ctl" title="Discard unsaved changes" data-tip="Discard unsaved changes">Discard</button>
+                        <button id="settings-save" class="ctl" title="Save and apply changes" data-tip="Save and apply changes">Save</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><div id="settings-body"></div></div>
+                <div class="card-foot in-game" id="settings-map">
+                    <h2>Map calibration</h2>
+                    <p class="hint">Only needed for a custom map image. Run <code>/dejavu_mapcal</code> at three or more spread-out spots, then press Calibrate and click each spot on the map in order</p>
+                    <div class="group">
+                        <button id="btn-map-calibrate" class="ctl" title="Align the map image with the world" data-tip="Align the map image with the world">Calibrate</button>
+                        <button id="btn-map-calclear" class="ctl" title="Discard calibration points" data-tip="Discard calibration points">Clear points</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="screen-playback" class="screen hidden">
+    <div id="dock">
+        <div id="right-column" class="dock-col">
+            <aside id="roster" class="panel hidden">
+                <header>
+                    <h2>Players</h2>
+                    <button id="btn-showall" class="ghost small" title="Show every player" data-tip="Show every player">Show all</button>
+                    <button id="btn-roster-events" class="ghost small" title="List this window's events instead of its players" data-tip="List this window's events instead of its players">Events</button>
+                </header>
+                <p class="hint" id="roster-scope">Players recorded near this window. Routes start hidden</p>
+                <div class="roster-filter">
+                    <input id="roster-search" type="text" placeholder="Name or character ID" autocomplete="off" title="Filter by name or character ID" data-tip="Filter by name or character ID">
+                    <label class="roster-sort">
+                        <span>Sort</span>
+                        <select id="roster-sort" title="Sort the players"
+                                data-tip="Sort the players">
+                            <option value="name">Name</option>
+                            <option value="stateId">Character ID</option>
+                            <option value="shown">Shown</option>
+                        </select>
+                    </label>
+                    <label class="roster-sort hidden" id="auto-radius-field">
+                        <span>Auto-show nearby (m)</span>
+                        <select id="auto-radius"
+                                title="Also show whoever was within this distance of the focused player"
+                                data-tip="Also show whoever was within this distance of the focused player">
+                            <option value="0">Off</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="focus-card" class="focus-card hidden"></div>
+                <ul id="player-list"></ul>
+            </aside>
+            <aside id="eventlist" class="panel hidden">
+                <header>
+                    <h2>Events</h2>
+                    <button id="btn-evlist-players" class="ghost small" title="Back to the players in this window" data-tip="Back to the players in this window">Players</button>
+                </header>
+                <p class="hint" id="evlist-scope">The kinds ticked under Show on the timeline. Click a row to jump there</p>
+                <div class="evlist-filter">
+                    <input id="evlist-search" type="text" placeholder="Search the events" autocomplete="off"
+                           title="Search the events by name, character ID, plate, weapon, street, area or what was said"
+                           data-tip="Search the events by name, character ID, plate, weapon, street, area or what was said">
+                    <button id="evlist-player" class="ctl pick-open" title="Whose events to list"
+                            data-tip="Whose events to list: everyone, the players shown, or any players you pick">Everyone</button>
+                    <label class="evlist-follow"><input type="checkbox" id="evlist-follow" checked
+                           title="Keep the event the playhead last passed in view"
+                           data-tip="Keep the event the playhead last passed in view"> Follow</label>
+                </div>
+                <div class="evlist-head">
+                    <span>Sort by</span>
+                    <button id="evlist-sort-ts" class="evlist-col ev-t active" title="Sort by time" data-tip="Sort by time">Time</button>
+                    <button id="evlist-sort-type" class="evlist-col ev-k" title="Sort by kind of event" data-tip="Sort by kind of event">Type</button>
+                    <button id="evlist-sort-who" class="evlist-col ev-w" title="Sort by who it was about" data-tip="Sort by who it was about">Who</button>
+                    <button id="evlist-sort-where" class="evlist-col ev-d" title="Sort by distance from the middle of the window" data-tip="Sort by distance from the middle of the window">Distance</button>
+                </div>
+                <div id="evlist-body" class="evlist-body"><div id="evlist-rows" class="evlist-rows"></div></div>
+                <p class="hint" id="evlist-count">&nbsp;</p>
+            </aside>
+        </div>
+        <div id="left-column" class="dock-col">
+        <aside id="loader" class="panel">
+            <header>
+                <h1 id="playback-title">2D map</h1>
+                <button data-ic="back" class="ghost back win-back" data-goto="menu" title="Back to the main menu" data-tip="Back to the main menu"></button>
+            </header>
+            <label class="field">
+                <span>Radius</span>
+                <div class="row">
+                    <input id="in-radius" type="range" min="10" max="500" step="10" value="500"
+                           title="How far from the center to load players, in meters. The map's circle narrows it afterwards"
+                           data-tip="How far from the center to load players, in meters. The map's circle narrows it afterwards">
+                    <output id="out-radius">500m</output>
+                </div>
+            </label>
+            <div class="field">
+                <span>Place</span>
+                <div class="row site-place">
+                    <span id="site-place-words">Click the map</span>
+                    <button id="site-place-pick" class="ctl" title="Choose another place with a click on the map" data-tip="Choose another place with a click on the map">Choose</button>
+                </div>
+            </div>
+            <div class="field">
+                <span>From</span>
+                <button id="in-fromtime" class="ctl dp-trigger" title="Window start, your local time" data-tip="Window start, your local time">Not set</button>
+            </div>
+            <div class="field">
+                <span>To</span>
+                <button id="in-totime" class="ctl dp-trigger" title="Window end, your local time" data-tip="Window end, your local time">Not set</button>
+            </div>
+            <div id="range-readout">
+                <strong id="range-text">--:--:-- to --:--:--</strong>
+                <em id="range-day">&nbsp;</em>
+                <em id="range-note" class="hidden"></em>
+            </div>
+            <div class="group nudge">
+                <button class="ctl" data-preset="60" title="Set From and To to the last minute, ending now. Load window loads it" data-tip="Set From and To to the last minute, ending now. Load window loads it">Last 1m</button>
+                <button class="ctl" data-preset="300" title="Set From and To to the last 5 minutes, ending now. Load window loads it" data-tip="Set From and To to the last 5 minutes, ending now. Load window loads it">Last 5m</button>
+                <button class="ctl" data-preset="900" title="Set From and To to the last 15 minutes, ending now. Load window loads it" data-tip="Set From and To to the last 15 minutes, ending now. Load window loads it">Last 15m</button>
+                <button class="ctl" data-preset="1800" title="Set From and To to the last 30 minutes, ending now. Load window loads it" data-tip="Set From and To to the last 30 minutes, ending now. Load window loads it">Last 30m</button>
+                <button class="ctl" data-preset="3600" title="Set From and To to the last hour, ending now. Load window loads it" data-tip="Set From and To to the last hour, ending now. Load window loads it">Last 1h</button>
+            </div>
+            <div class="field deeplink">
+                <span>Link</span>
+                <div class="row">
+                    <input id="in-deeplink" type="text" placeholder="Paste a dejavu: link" autocomplete="off" spellcheck="false"
+                           title="Paste a dejavu: link from an incident report to load the window it names"
+                           data-tip="Paste a dejavu: link from an incident report to load the window it names">
+                    <button id="in-deeplink-open" class="ctl" title="Load the window the pasted link names" data-tip="Load the window the pasted link names">Open</button>
+                </div>
+                <em id="deeplink-note" class="hint hidden"></em>
+            </div>
+            <p class="hint" id="anchor-hint">Centered on your position. Move to the scene, then load</p>
+            <button id="btn-load" class="primary" title="Load the recording for this place and time" data-tip="Load the recording for this place and time">Load window</button>
+            <button id="btn-exit" class="danger" title="End the replay" data-tip="End the replay">End replay</button>
+            <p id="message" class="message"></p>
+        </aside>
+        <aside id="bookmarks-panel" class="panel hidden">
+            <header>
+                <h2>Bookmarks</h2>
+                <button data-ic="close" id="btn-bookmarks-close" class="ghost win-close" title="Close bookmarks" data-tip="Close bookmarks"></button>
+            </header>
+            <p class="hint">Kept for this window only. Click one to jump to it</p>
+            <ul id="bookmark-list"></ul>
+            <button id="btn-bookmarks-clear" class="ghost small" title="Remove every bookmark in this list for good" data-tip="Remove every bookmark in this list for good">Clear all</button>
+            <div id="sb-section" class="sb-section">
+                <h3 class="sb-head">Shared here <span id="sb-count" class="sb-count"></span></h3>
+                <div class="sb-actions">
+                    <button data-may="marks" id="btn-sb-share" class="ctl" title="Share a bookmark at the playhead, or over the in to out range, with every admin" data-tip="Share a bookmark at the playhead, or over the in to out range, with every admin">Share</button>
+                    <button data-may="locks.make" id="btn-lock-window" class="ctl" title="Keep this window's recording past retention as evidence" data-tip="Keep this window's recording past retention as evidence (the in to out range when one is set)">Lock window</button>
+                    <button data-may="cases.edit" id="btn-case-window" class="ctl" title="Add this moment to a case file" data-tip="Add this moment to a case file: where the playhead is, or the in to out range when one is set">Add to case</button>
+                    <button id="btn-sb-log" class="ctl" title="Every shared bookmark and evidence lock, searchable" data-tip="Every shared bookmark and evidence lock, searchable">Log</button>
+                </div>
+                <ul id="sb-here" class="sb-here"></ul>
+            </div>
+        </aside>
+        <aside id="trail-panel" class="panel hidden">
+                <header>
+                    <h2>3D settings</h2>
+                    <button data-ic="close" id="btn-trail-off" class="ghost win-close"
+                            title="Close 3D settings"
+                            data-tip="Close 3D settings"></button>
+                </header>
+                <p class="hint">Applies to the 3D view only</p>
+                <p class="hint" id="trail-target">No player focused</p>
+                <label class="field">
+                    <span>Trail window</span>
+                    <div class="row">
+                        <input id="in-trail-window" type="range" min="1" max="900" step="1" value="300">
+                        <output id="out-trail-window">5m</output>
+                    </div>
+                </label>
+                <label class="field">
+                    <span>Label spacing</span>
+                    <div class="row">
+                        <input id="in-trail-labels" type="range" min="0" max="100" step="1" value="25">
+                        <output id="out-trail-labels">25m</output>
+                    </div>
+                </label>
+                <div class="group">
+                    <button id="btn-trail-all" class="ctl active"
+                            title="Draw the routes of every shown player; off, only the focused one's" data-tip="Draw the routes of every shown player; off, only the focused one's">
+                        All players</button>
+                </div>
+                <div class="group">
+                    <button class="ctl" data-shift="-60" title="Shift the trail back 1 minute">-1m</button>
+                    <button class="ctl" data-shift="-10" title="Shift the trail back 10 seconds">-10s</button>
+                    <button class="ctl" id="btn-trail-reset" title="Remove the trail shift" data-tip="Remove the trail shift">Reset</button>
+                    <button class="ctl" data-shift="10" title="Shift the trail forward 10 seconds">+10s</button>
+                    <button class="ctl" data-shift="60" title="Shift the trail forward 1 minute">+1m</button>
+                </div>
+                <p class="hint" id="trail-stats">&nbsp;</p>
+                <label class="field">
+                    <span>Keep vehicle after exit</span>
+                    <select id="in-keep-vehicle"
+                            title="How long an empty ghost vehicle stays where it was left"
+                            data-tip="How long an empty ghost vehicle stays where it was left">
+                        <option value="0">Off</option>
+                        <option value="10">10s</option>
+                        <option value="30">30s</option>
+                        <option value="60">1m</option>
+                        <option value="300">5m</option>
+                        <option value="-1">Until window end</option>
+                    </select>
+                </label>
+            </aside>
+        <aside id="controls-panel" class="panel hidden">
+            <header class="bar-header">
+                <h2>Controls</h2>
+                <button data-ic="close" id="btn-controls-close" class="ghost win-close"
+                        title="Close controls"
+                        data-tip="Close controls"></button>
+            </header>
+            <ul id="controls-list"></ul>
+        </aside>
+        <div id="layout-tools">
+            <button id="btn-layout-reset" class="ctl" title="Put both columns back to their default widths" data-tip="Put both columns back to their default widths">Reset layout</button>
+            <span id="layout-hint"></span>
+        </div>
+        </div>
+        <div id="split-left" class="dock-split" title="Drag to resize the column. Double click for its default width" data-tip="Drag to resize the column. Double click for its default width"></div>
+        <div id="split-right" class="dock-split" title="Drag to resize the column. Double click for its default width" data-tip="Drag to resize the column. Double click for its default width"></div>
+        <div id="stage">
+        <div id="minimap" class="hidden">
+            <header class="bar-header">
+                <h2>Minimap</h2>
+                <button data-ic="close" id="btn-minimap-close" class="ghost win-close"
+                        title="Close minimap"
+                        data-tip="Close minimap"></button>
+            </header>
+            <canvas id="minimap-canvas" width="440" height="440"></canvas>
+            <span id="minimap-label"></span>
+        </div>
+        <div id="map-stage" class="hidden">
+            <canvas id="map-canvas" width="900" height="900"></canvas>
+            <div id="map-tools">
+                <button data-ic="minus" id="btn-map-zoom-out" class="ctl" title="Zoom out" data-tip="Zoom out"></button>
+                <button data-ic="plus" id="btn-map-zoom-in" class="ctl" title="Zoom in" data-tip="Zoom in"></button>
+<button id="btn-map-follow" class="ctl"
+                        title="Keep the focused player in the middle"
+                        data-tip="Keep the focused player in the middle">Follow</button>
+                                <button id="btn-map-fit" class="ctl" title="Fit the search area on screen" data-tip="Fit the search area on screen">Fit</button>
+                <button id="btn-map-alltrails" class="ctl active" title="Draw the routes of every shown player; off, only the focused one's" data-tip="Draw the routes of every shown player; off, only the focused one's">All trails</button>
+                <button data-ic="circle" id="btn-map-circle" class="ctl active" title="Show the search circle" data-tip="Show the search circle"></button>
+                <label class="inline-field" title="Circle size"
+                       data-tip="Circle size, up to the loaded radius">
+                    <input id="in-map-radius" type="range" min="10" max="500" step="5" value="150">
+                    <output id="out-map-radius">150m</output>
+                </label>
+                <button id="btn-map-inside" class="ctl"
+                        title="Limit routes and players to the circle"
+                        data-tip="Limit routes and players to the circle">Inside only</button>
+                <button id="btn-map-region" class="ctl"
+                        title="Region search: draw an area or a line and find who was there"
+                        data-tip="Draw an area or a line on the map and light up the timeline wherever somebody was inside it or crossed it">Region</button>
+            </div>
+            <p id="map-hint">Drag to pan, scroll to zoom, click a player to focus. Show routes from the Players panel</p>
+            <div id="region-panel" class="hidden">
+                <header class="region-head">
+                    <span class="region-title">Region search</span>
+                    <button data-ic="close" id="btn-region-close" class="ctl ghost" type="button"
+                            title="Close the region panel"
+                            data-tip="Close this panel; the area and its hits stay until cleared"></button>
+                </header>
+                <div class="region-row">
+                    <button id="btn-region-box" class="ctl" type="button" title="Draw a box"
+                            data-tip="Drag a box on the map. Escape cancels">Box</button>
+                    <button id="btn-region-poly" class="ctl" type="button" title="Draw a polygon"
+                            data-tip="Click each corner; click the first corner, double-click or press Enter to close it. Backspace removes the last corner, Escape cancels. Dragging still pans">Polygon</button>
+                    <button id="btn-region-line" class="ctl" type="button" title="Draw a line to find crossings"
+                            data-tip="Click the two ends of a line; every crossing of it is found. Dragging still pans, Escape cancels">Line</button>
+                    <button id="btn-region-dir" class="ctl hidden" type="button" title="Which crossings count"
+                            data-tip="Which crossings count: both ways, only in the direction of the arrow, or only against it">Both ways</button>
+                </div>
+                <div class="region-row">
+                    <button id="btn-region-scope" class="ctl" type="button" title="Who is searched"
+                            data-tip="Search every shown player, or only the focused player and the two picked to compare">All shown</button>
+                    <button id="btn-region-activity" class="ctl active" type="button" title="Activity from the area"
+                            data-tip="Count only what happens inside the area (near the line) in the activity strip and when skipping quiet stretches">Activity in area</button>
+                    <button id="btn-region-clear" class="ctl" type="button" title="Clear the area"
+                            data-tip="Remove the area, its hits and the activity restriction">Clear</button>
+                </div>
+                <div class="region-row region-nav">
+                    <button data-ic="prev" id="btn-region-prev" class="ctl" type="button" title="Previous hit"
+                            data-tip="Jump to the previous hit before the playhead"></button>
+                    <span id="region-count">Draw an area or a line</span>
+                    <button data-ic="next" id="btn-region-next" class="ctl" type="button" title="Next hit"
+                            data-tip="Jump to the next hit after the playhead"></button>
+                </div>
+                <ol id="region-results"></ol>
+            </div>
+        </div>
+        </div>
+        <section id="transport" class="hidden">
+            <div id="timeline">
+                <div id="dvr">
+                    <button data-ic="first" id="dvr-prev" class="dvr-step" type="button" disabled
+                            title="Load the previous window"
+                            data-tip="Load the previous window"></button>
+                    <div id="dvr-bar" title="Drag to pan the zoomed view"
+                         data-tip="Drag to pan the zoomed view">
+                        <div id="dvr-thumb"></div>
+                        <div id="dvr-head"></div>
+                    </div>
+                    <button data-ic="last" id="dvr-next" class="dvr-step" type="button" disabled
+                            title="Load the next window"
+                            data-tip="Load the next window"></button>
+                    <span class="tl-ladder" id="tl-ladder">
+                    <button id="btn-zoom-all" class="dvr-step tl-rung" type="button" title="Show the whole window" data-tip="Show the whole window">All</button>
+                    <button id="btn-zoom-15m" class="dvr-step tl-rung" type="button" title="Show 15 minutes around the playhead" data-tip="Show 15 minutes around the playhead">15m</button>
+                    <button id="btn-zoom-5m" class="dvr-step tl-rung" type="button" title="Show 5 minutes around the playhead" data-tip="Show 5 minutes around the playhead">5m</button>
+                    <button id="btn-zoom-1m" class="dvr-step tl-rung" type="button" title="Show 1 minute around the playhead" data-tip="Show 1 minute around the playhead">1m</button>
+                    <button id="btn-zoom-10s" class="dvr-step tl-rung" type="button" title="Show 10 seconds around the playhead" data-tip="Show 10 seconds around the playhead">10s</button>
+                    </span>
+                    <button data-ic="legend" id="btn-tl-legend" class="dvr-step" type="button"
+                            title="What the colors on the timeline mean"
+                            data-tip="What the colors on the timeline mean"></button>
+                </div>
+                <div id="track">
+                    <canvas id="tl-density" class="tl-layer"></canvas>
+                    <canvas id="tl-overlay" class="tl-layer"></canvas>
+                    <div id="ticks"></div>
+                    <div id="selection"></div>
+                    <div id="elapsed"></div>
+                    <div id="markers"></div>
+                    <div id="handle-in" class="handle" title="Range start"></div>
+                    <div id="handle-out" class="handle" title="Range end"></div>
+                    <div id="playhead"><span id="playhead-time">--:--:--</span></div>
+                    <div id="hover-line"><span id="hover-time"></span></div>
+                    <div id="tl-marks"></div>
+                    <div id="tl-lane" title="The focused player: inside the circle or not, on foot, in a vehicle, dead or disconnected. Click to jump"
+                         data-tip="The focused player: inside the circle or not, on foot, in a vehicle, dead or disconnected. Click to jump"><canvas id="tl-lane-canvas"></canvas></div>
+                    <button id="tl-offhead" type="button" title="The playhead is off the zoomed track. Click to bring it into view"
+                            data-tip="The playhead is off the zoomed track. Click to bring it into view"></button>
+                    <div id="tl-preview">
+                        <canvas id="tl-preview-canvas" width="232" height="148"></canvas>
+                        <div class="tl-preview-cap">
+                            <span id="tl-preview-time"></span>
+                            <span id="tl-preview-info"></span>
+                            <span id="tl-preview-sub"></span>
+                        </div>
+                    </div>
+                </div>
+                <div id="track-labels"></div>
+                <div id="timeline-labels">
+                    <span id="label-selection"></span>
+                </div>
+                <div id="tl-legend"><div id="tl-legend-body"></div></div>
+            </div>
+            <div id="controls">
+                <div class="tl-row tl-top">
+                <div id="event-filters" class="row">
+                    <span class="hint">Show</span>
+                    <label><input type="checkbox" class="evt-filter" data-evt="death" checked
+                                  data-tip="Show deaths on the timeline and map"> Deaths</label>
+                    <label><input type="checkbox" class="evt-filter" data-evt="kill" checked
+                                  data-tip="Show kills on the timeline and map"> Kills</label>
+                    <span class="ix-pair"><label><input type="checkbox" id="evt-interactions" checked
+                                  data-tip="Draw a line between two players for every interaction recorded between them (items handed over, cuffs, revives...) and, with PvP on, every kill"> Interactions</label>
+                    <button id="btn-ix-channels" class="ghost small ix-more" title="PvP kill lines, and which kinds of interaction draw a line"
+                            data-tip="PvP kill lines (everyone in a kill, a line from killer to victim), and which kinds of interaction draw a line. Lit while PvP is on">PvP</button></span>
+                    <label><input type="checkbox" class="evt-filter" data-evt="vehicle"
+                                  data-tip="Show vehicle entries and exits"> Vehicles</label>
+                    <label><input type="checkbox" class="evt-filter" data-evt="session"
+                                  data-tip="Show connects, disconnects and spawns"> Sessions</label>
+                    <span class="ix-pair"><label><input type="checkbox" class="evt-filter" data-evt="channel" checked
+                                  data-tip="Show messages, money, items and everything else recorded, on the timeline, the map and the event list"> Logs</label>
+                    <button id="btn-ch-groups" class="ghost small ix-more" title="Which logs are shown"
+                            data-tip="Which logs are shown: Messages, Money, Combat and the rest, and the kinds in each. Lit while some are off">All</button></span>
+                    <label><input type="checkbox" id="evt-on-map" checked
+                                  data-tip="Draw event markers on the 2D map"> Markers on map</label>
+                </div>
+                    <div class="tl-half">
+                        <button data-ic="bookmark" id="btn-bookmark" class="ctl" title="Bookmark the playhead, named after the focused player" data-tip="Bookmark the playhead, named after the focused player">Add bookmark</button>
+                        <button id="btn-bookmarks" class="ctl" title="Show bookmarks" data-tip="Show bookmarks">Bookmarks</button>
+                        <button data-may="incidents" data-ic="report" id="btn-report" class="ctl" title="An incident report of the marked range, or of the whole window: people, events, a map and a link" data-tip="An incident report of the marked range, or of the whole window: people, events, a map and a link">Report</button>
+                        <button data-may="replay.map replay.world" id="btn-switch-mode" class="ctl in-game" title="Switch between 2D and 3D" data-tip="Switch between 2D and 3D">To 3D</button>
+                        <div class="group meta">
+                            <span id="stat-ghosts" class="in-game">0 ghosts</span>
+                            <span id="stat-rate">1x</span>
+                            <span id="stat-warn" class="warn hidden" title="First person is using body heading; no camera angle was recorded">no camera data</span>
+                            <span id="stat-sub" class="warn hidden"></span>
+                            <span id="stat-trunc" class="warn hidden" title="Too much data; narrow the radius or shorten the window">window truncated</span>
+                            <span id="stat-events" class="warn hidden">markers partial</span>
+                            <span id="stat-staged" class="warn hidden" title="The routes around the playhead come first. One that stops short goes on once the rest of it arrives">routes still arriving</span>
+                            <span id="stat-stepping" class="warn hidden" title="Loading the window next to this one; the arrows come back when it is here">loading window</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tl-row tl-main">
+                    <div class="tl-third">
+                    <div class="group" id="window-slide">
+                    <button data-ic="first" class="ctl" data-slide="-1" title="Load the previous window" data-tip="Load the previous window">Earlier</button>
+                    <button data-ic="last" class="ic-after ctl" data-slide="1" title="Load the next window" data-tip="Load the next window">Later</button>
+                    </div>
+                    <div class="group" id="zoom-controls">
+                    <button data-ic="minus" id="btn-zoom-out" class="ctl" title="Zoom the timeline out" data-tip="Zoom the timeline out"></button>
+                    <button data-ic="plus" id="btn-zoom-in" class="ctl" title="Zoom the timeline in" data-tip="Zoom the timeline in"></button>
+                    <button id="btn-zoom-reset" class="ctl" title="Show the whole window" disabled data-tip="Show the whole window">Fit</button>
+                    <span id="view-span"></span>
+                    </div>
+                    </div>
+                    <div class="tl-third">
+                    <div class="group">
+                    <button data-ic="prev2" data-step="-10000" class="ctl" title="Back 10s (Shift+←)" data-tip="Back 10s (Shift+←)"></button>
+                    <button data-ic="prev" data-step="-1000" class="ctl" title="Back 1s (←)" data-tip="Back 1s (←)"></button>
+                    <button data-ic="play" id="btn-playpause" class="ctl wide" title="Play or pause (Space)" data-tip="Play or pause (Space)">Play</button>
+                    <button data-ic="next" data-step="1000" class="ctl" title="Forward 1s (→)" data-tip="Forward 1s (→)"></button>
+                    <button data-ic="next2" data-step="10000" class="ctl" title="Forward 10s (Shift+→)" data-tip="Forward 10s (Shift+→)"></button>
+                    </div>
+                    </div>
+                    <div class="tl-third">
+                    <div class="group" id="rates"></div>
+                    <div class="group" id="range-controls">
+                    <button data-ic="eventprev" id="btn-prev-event" class="ctl"
+                    title="Previous shown event (Alt+←)"
+                    data-tip="Previous shown event (Alt+←)"></button>
+                    <button data-ic="eventnext" id="btn-next-event" class="ctl"
+                    title="Next shown event (Alt+→)"
+                    data-tip="Next shown event (Alt+→)"></button>
+                    <button data-ic="markin" id="btn-mark-in" class="ctl" title="Set range start at the playhead ([)" data-tip="Set range start at the playhead ([)"></button>
+                    <button data-ic="markout" id="btn-mark-out" class="ctl" title="Set range end at the playhead (])" data-tip="Set range end at the playhead (])"></button>
+                    <button data-ic="none" id="btn-mark-clear" class="ctl" title="Clear the range" data-tip="Clear the range"></button>
+                    <button data-ic="loop" id="btn-loop" class="ctl" title="Loop the range" data-tip="Loop the range"></button>
+                    </div>
+                    </div>
+                </div>
+                <div class="tl-row tl-world tl-off" id="tl-world-row">
+                <button id="btn-map-minimap" class="ctl" title="Show the minimap" data-tip="Show the minimap">Minimap</button>
+                <button id="btn-controls" class="ctl active" title="Show the control reference" data-tip="Show the control reference">Controls</button>
+                <div class="group" id="trail-switch">
+                <button id="btn-trail" class="ctl active" title="Draw routes in the 3D view"
+                        data-tip="Draw routes in the 3D view">Path trail</button>
+                <button data-ic="settings" id="btn-trail-settings" class="ctl gear" title="3D settings"
+                        data-tip="3D settings"></button>
+                </div>
+                <button id="btn-speedo" class="ctl active hidden" title="Show vehicle speed on name tags"
+                data-tip="Show vehicle speed on name tags">Speed</button>
+                <button id="btn-vitals" class="ctl" title="Show health and armor on name tags"
+                data-tip="Show health and armor on name tags">Health</button>
+                <div class="group" id="cameras">
+                <div class="cam-picker">
+                <button id="cam-current" class="ctl cam-current" title="Camera"
+                        data-tip="Camera. Hover to switch">Anchored</button>
+                <div class="cam-menu">
+                <button data-cam="anchored" class="ctl cam active" title="Your own camera, at your position">Anchored</button>
+                <button data-cam="free" class="ctl cam" title="Fly freely">Free</button>
+                <button data-cam="follow" class="ctl cam" disabled title="Follow the focused player">Follow</button>
+                <button data-cam="shoulder" class="ctl cam" disabled title="Over the focused player's shoulder">Shoulder</button>
+                <button data-cam="first" class="ctl cam" disabled title="The focused player's own view">First person</button>
+                </div>
+                </div>
+                <button id="btn-follow-look" class="ctl"
+                        title="Aim the follow camera along their recorded view"
+                        data-tip="Aim the follow camera along their recorded view">Their view</button>
+                </div>
+                <div class="group" id="world-state">
+                <button id="btn-isolate" class="ctl active"
+                title="Live players and traffic are hidden"
+                data-tip="Live players and traffic are hidden">Live: hidden</button>
+                </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    </section>
+        <aside id="coord-peek" class="panel hidden">
+            <header>
+                <h2 id="coord-peek-title">Position</h2>
+                <button data-ic="close" id="btn-coord-peek-close" class="ghost win-close" title="Close"
+                        data-tip="Close"></button>
+            </header>
+            <div class="peek-row">
+                <canvas id="coord-peek-canvas" width="720" height="720"></canvas>
+                <div class="peek-outfit">
+                    <div id="peek-people" class="peek-people hidden"></div>
+                    <button id="btn-preview-outfit" class="ctl in-game"
+                            title="Show their outfit full screen"
+                            data-tip="Show their outfit full screen">Preview outfit</button>
+                    <button id="btn-preview-car" class="ctl hidden in-game"
+                            title="Show the vehicle full screen, as it was recorded"
+                            data-tip="Show the vehicle full screen, as it was recorded">Preview car</button>
+                    <p class="hint" id="coord-peek-look-text"></p>
+                    <button data-may="replay" id="btn-peek-replay" class="ctl"
+                            title="Replay this moment here"
+                            data-tip="Replay this moment here">Replay here</button>
+                    <button data-may="incidents" id="btn-peek-investigate" class="ctl"
+                            title="Who was here and what happened"
+                            data-tip="Who was here and what happened">Investigate here</button>
+                    <button data-may="cases.edit" id="btn-peek-case" class="ctl"
+                            title="Add this place and moment to a case file"
+                            data-tip="Add this place and moment to a case file">Add to case</button>
+                </div>
+            </div>
+            <p class="hint" id="coord-peek-hint"></p>
+        </aside>
+        <div class="peek-back"></div>
+        <aside id="report-panel" class="panel hidden">
+            <header>
+                <h2>Incident report <span id="report-ref" class="report-ref"></span></h2>
+                <button data-ic="close" id="btn-report-close" class="ghost win-close" title="Close the report" data-tip="Close the report"></button>
+            </header>
+            <p class="hint" id="report-summary">&nbsp;</p>
+            <p class="hint" id="report-status">&nbsp;</p>
+            <iframe id="report-frame" class="report-frame" sandbox="allow-same-origin" title="The report as it will be copied"></iframe>
+            <div class="row report-actions">
+                <button id="btn-report-copy-html" class="ctl" disabled title="Copy the whole page; paste it into a file named report.html, or into a document" data-tip="Copy the whole page; paste it into a file named report.html, or into a document">Copy HTML page</button>
+                <button id="btn-report-copy-text" class="ctl" disabled title="Copy a summary short enough for one Discord message" data-tip="Copy a summary short enough for one Discord message">Copy for Discord</button>
+                <button id="btn-report-copy-link" class="ctl" disabled title="Copy the dejavu: link that opens this window for another admin" data-tip="Copy the dejavu: link that opens this window for another admin">Copy link</button>
+            </div>
+        </aside>
+        <div id="coord-peek-preview" class="peek-preview hidden">
+            <img id="coord-peek-preview-img" alt="">
+            <div class="peek-preview-label" id="coord-peek-preview-label"></div>
+        </div>
+        <div id="dp-pop" class="dp-pop hidden">
+            <div class="dp-head">
+                <button data-ic="prev" id="dp-prev" class="ctl dp-nav" title="Previous month" data-tip="Previous month"></button>
+                <button id="dp-title" class="ctl dp-title" title="Back to the month" data-tip="Back to the month">&nbsp;</button>
+                <button data-ic="next" id="dp-next" class="ctl dp-nav" title="Next month" data-tip="Next month"></button>
+            </div>
+            <div id="dp-strip" class="dp-strip hidden">
+                <span id="dp-strip-label" class="dp-strip-label">&nbsp;</span>
+                <div id="dp-strip-cells" class="dp-strip-cells"
+                     data-tip="An hour at this place. Click to pick it, double click to load it"></div>
+            </div>
+            <div id="dp-month" class="dp-body">
+                <div class="dp-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                <div id="dp-grid" class="dp-grid" data-tip="Open a day"></div>
+            </div>
+            <div id="dp-day" class="dp-body dp-hours">
+                <div id="dp-hours-inner" class="dp-hours-inner"
+                     data-tip="Click a half hour, or drag across several. Type in the field below for an exact time"></div>
+            </div>
+            <div class="dp-fields">
+                <div id="dp-from-row" class="dp-end">
+                    <span id="dp-from-name" class="dp-name">From</span>
+                    <span id="dp-from-date" class="dp-date">&nbsp;</span>
+                    <input id="dp-from-time" type="text" maxlength="12" placeholder="h:mm:ss AM" autocomplete="off"
+                           title="Time, your local time" data-tip="Time, your local time. 3:15 PM, 3:15:20 PM or 15:15">
+                    <span id="dp-from-server" class="dp-server hidden"></span>
+                </div>
+                <div id="dp-to-row" class="dp-end">
+                    <span class="dp-name">To</span>
+                    <span id="dp-to-date" class="dp-date">&nbsp;</span>
+                    <input id="dp-to-time" type="text" maxlength="12" placeholder="h:mm:ss PM" autocomplete="off"
+                           title="End time, your local time" data-tip="End time, your local time. 3:15 PM, 3:15:20 PM or 15:15">
+                    <span id="dp-to-server" class="dp-server hidden"></span>
+                </div>
+            </div>
+            <div class="dp-actions">
+                <button id="dp-clear" class="ctl" title="Clear" data-tip="Clear">Clear</button>
+                <button id="dp-apply" class="ctl active" title="Use this time" data-tip="Use this time">Apply</button>
+            </div>
+        </div>
+        <div id="sb-form" class="sb-float sb-form hidden">
+            <header>
+                <h2 id="sb-form-title">Share bookmark</h2>
+                <button data-ic="close" id="btn-sb-form-close" class="ghost win-close" title="Close without saving" data-tip="Close without saving"></button>
+            </header>
+            <p id="sb-form-where" class="hint">&nbsp;</p>
+            <div id="sb-f-bookmark">
+                <label class="field"><span>Name</span>
+                    <input id="sb-name" type="text" maxlength="96" autocomplete="off" title="What every admin will see on the timeline" data-tip="What every admin will see on the timeline. Up to 96 characters"></label>
+                <label class="field"><span>Description</span>
+                    <textarea id="sb-desc" maxlength="1000" rows="3" data-tip="Optional. Up to 1000 characters"></textarea></label>
+                <label class="field"><span>Tags</span>
+                    <input id="sb-tags" type="text" autocomplete="off" placeholder="comma separated" title="Tags, comma separated" data-tip="Up to 8, comma separated: letters, digits, spaces, _ and -"></label>
+                <label class="field" id="sb-f-span"><span>Time</span>
+                    <select id="sb-span" title="What the bookmark covers" data-tip="An instant at the playhead, or the in to out range set on the timeline">
+                        <option value="instant">The playhead</option>
+                        <option value="range">The in to out range</option>
+                    </select></label>
+            </div>
+            <div id="sb-f-lock" class="hidden">
+                <label class="field"><span>Reason</span>
+                    <textarea id="lock-reason" maxlength="255" rows="2" data-tip="Required, 3 to 255 characters. Recorded in the audit log"></textarea></label>
+                <div class="field"><span>Expires</span>
+                    <div class="row sb-expiry">
+                        <select id="lock-expiry" title="When the lock lapses" data-tip="When the lock lapses and retention takes the rows">
+                            <option value="">Never</option>
+                            <option value="7">In 7 days</option>
+                            <option value="30">In 30 days</option>
+                            <option value="90">In 90 days</option>
+                            <option value="date">On a date</option>
+                        </select>
+                        <input id="lock-expiry-date" type="date" class="hidden" title="Lapses at the end of this day" data-tip="Lapses at the end of this day, your local time">
+                    </div>
+                </div>
+            </div>
+            <p id="sb-form-note" class="sb-note hidden"></p>
+            <div class="sb-buttons">
+                <button id="btn-sb-cancel" class="ctl" title="Close without saving" data-tip="Close without saving">Cancel</button>
+                <button id="btn-sb-save" class="ctl active" title="Save on the server" data-tip="Save on the server, for every admin">Share</button>
+            </div>
+        </div>
+        <div id="sb-pop" class="sb-float sb-pop hidden">
+            <header>
+                <h2 id="sb-pop-name">&nbsp;</h2>
+                <button data-ic="close" id="btn-sb-pop-close" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <p id="sb-pop-meta" class="hint">&nbsp;</p>
+            <p id="sb-pop-desc" class="sb-desc"></p>
+            <div class="sb-buttons">
+                <button id="btn-sb-jump" class="ctl" title="Go to it" data-tip="Seek to it in this window, or load the window it was made in">Jump</button>
+                <button data-may="cases.edit" id="btn-sb-case" class="ctl" title="Add it to a case file" data-tip="Add this bookmark to a case file">Add to case</button>
+                <button data-may="marks" id="btn-sb-edit" class="ctl" title="Edit the name, description and tags" data-tip="Edit the name, description and tags">Edit</button>
+                <button data-may="marks" id="btn-sb-delete" class="ctl sb-danger" title="Delete it for every admin" data-tip="Delete it for every admin. Asks once more">Delete</button>
+            </div>
+        </div>
+        <aside id="bm-log" class="panel sb-log hidden">
+            <header>
+                <h2>Shared log</h2>
+                <button data-ic="close" id="btn-log-close" class="ghost win-close" title="Close the log" data-tip="Close the log"></button>
+            </header>
+            <div class="group sb-tabs">
+                <button data-may="marks" id="btn-log-tab-bm" class="ctl active" title="Shared bookmarks" data-tip="Every shared bookmark">Bookmarks</button>
+                <button id="btn-log-tab-locks" class="ctl" title="Evidence locks" data-tip="Every evidence lock and how its copy is going">Evidence locks</button>
+            </div>
+            <div id="log-pane-bm" class="sb-pane">
+                <input id="log-search" type="text" autocomplete="off" placeholder="Search names, descriptions, tags and creators"
+                       title="Search" data-tip="Every word must appear in the name, description, tags or creator">
+                <div class="sb-row sb-row-head">
+                    <button id="log-sort-time" class="sb-sort" title="Sort by time" data-tip="Sort by time; again to reverse">Time</button>
+                    <button id="log-sort-name" class="sb-sort" title="Sort by name" data-tip="Sort by name; again to reverse">Name</button>
+                    <button id="log-sort-tags" class="sb-sort" title="Sort by tags" data-tip="Sort by tags; again to reverse">Tags</button>
+                    <button id="log-sort-creator" class="sb-sort" title="Sort by creator" data-tip="Sort by creator; again to reverse">Creator</button>
+                </div>
+                <div id="log-rows" class="sb-rows"></div>
+                <p id="log-count" class="hint">&nbsp;</p>
+            </div>
+            <div id="log-pane-locks" class="sb-pane hidden">
+                <div id="lock-rows" class="sb-rows"></div>
+                <p id="lock-count" class="hint">&nbsp;</p>
+            </div>
+        </aside>
+        <div id="ix-pop" class="sb-float sb-pop ix-pop hidden">
+            <header>
+                <h2>Interaction lines</h2>
+                <button data-ic="close" id="btn-ix-close" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <p class="hint">Hover a line on the map for who and when</p>
+            <label class="ix-chip" id="ix-pvp-chip"><input type="checkbox" id="evt-death-lines"
+                          data-tip="Show everyone in a kill and draw a line from killer to victim"><span class="ix-swatch ix-swatch-pvp"></span><span>PvP: kill lines</span></label>
+            <div id="ix-list" class="ix-list"></div>
+            <p id="ix-empty" class="hint hidden">No interactions between two players in this window</p>
+            <div class="sb-buttons">
+                <button id="btn-ix-all" class="ctl" title="Every kind" data-tip="Draw the lines of every kind">All</button>
+                <button id="btn-ix-none" class="ctl" title="No kind" data-tip="Draw none of them. PvP has its own chip">None</button>
+            </div>
+        </div>
+        <div id="ch-pop" class="sb-float sb-pop ix-pop ch-pop hidden">
+            <header>
+                <h2>Logs</h2>
+                <button data-ic="close" id="btn-ch-close" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <input id="ch-find" type="text" placeholder="Find an item, a plate, a player, any word" autocomplete="off" spellcheck="false"
+                   title="Search everything in this window"
+                   data-tip="Searches everything in this window: logs and kinds by name, and every line by its words, items, weapons, plates and players">
+            <div id="ch-list" class="ix-list"></div>
+            <p id="ch-note" class="hint hidden"></p>
+            <div class="sb-buttons">
+                <button id="btn-ch-all" class="ctl" title="Switch on everything listed" data-tip="Switch on everything listed">All</button>
+                <button id="btn-ch-none" class="ctl" title="Switch off everything listed" data-tip="Switch off everything listed">None</button>
+                <button id="btn-ch-only" class="ctl active hidden" title="Show only the lines found"
+                        data-tip="Show only the lines found, with the players in them, on the timeline, the map and the event list">Show only these</button>
+                <button id="btn-ch-every" class="ctl hidden" title="Show everything that is switched on again"
+                        data-tip="Show everything that is switched on again">Show everything again</button>
+            </div>
+        </div>
+        <div id="pick-pop" class="sb-float sb-pop ix-pop ch-pop hidden">
+            <header>
+                <h2 id="pick-title">Pick</h2>
+                <button data-ic="close" id="btn-pick-close" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <button id="btn-pick-all" class="ctl" title="Everything: empties the choice" data-tip="Everything: empties the choice">All</button>
+            <input id="pick-find" type="text" placeholder="Type part of a name" autocomplete="off" spellcheck="false"
+                   title="Type part of a name to find it" data-tip="Type part of a name to find it">
+            <div id="pick-list" class="ix-list"></div>
+            <p id="pick-note" class="hint hidden"></p>
+        </div>
+        <div id="watch-form" class="sb-float sb-form watch-form hidden">
+            <header>
+                <h2 id="watch-form-title">Watch</h2>
+                <button data-ic="close" id="btn-watch-form-close" class="ghost win-close" title="Close without saving" data-tip="Close without saving"></button>
+            </header>
+            <p id="watch-form-who" class="hint">&nbsp;</p>
+            <label class="field"><span>Reason</span>
+                <textarea id="watch-reason" maxlength="255" rows="2" data-tip="Why they are watched. Every admin sees it, and it is in the audit log"></textarea></label>
+            <div class="field"><span>Alert me when they</span>
+                <div id="watch-rules" class="watch-rules"></div>
+                <div class="watch-add">
+                    <select id="watch-add-type" title="Kind of rule to add" data-tip="Log line: a message, money, an item and everything else in the logs. Event: a kill, a death, a vehicle and so on. Zone: entering a circle on the map. Any: everything they do (noisy)">
+                        <option value="event">Event</option>
+                        <option value="channel">Log line</option>
+                        <option value="zone">Enter a zone</option>
+                        <option value="any">Anything</option>
+                    </select>
+                    <button id="btn-watch-add-rule" class="ctl" title="Add a rule" data-tip="Add a rule of the chosen kind">Add rule</button>
+                </div>
+            </div>
+            <div class="field"><span>Tell me</span>
+                <div class="row watch-notify">
+                    <label><input type="checkbox" id="watch-notify-panel" checked data-tip="A notice in game and in this panel, for every admin online"> In panel</label>
+                    <label><input type="checkbox" id="watch-notify-discord" checked data-tip="A message to the server's watch webhook (Config.Watch.webhook)"> Discord</label>
+                </div>
+            </div>
+            <label class="field"><span>Expires</span>
+                <select id="watch-expiry" title="When the watch ends" data-tip="When the watch stops by itself">
+                    <option value="">Never</option>
+                    <option value="1">In 1 hour</option>
+                    <option value="24">In 24 hours</option>
+                    <option value="168">In 7 days</option>
+                    <option value="720">In 30 days</option>
+                </select></label>
+            <p id="watch-form-note" class="sb-note hidden"></p>
+            <div class="sb-buttons">
+                <button id="btn-watch-cancel" class="ctl" title="Close without saving" data-tip="Close without saving">Cancel</button>
+                <button id="btn-watch-save" class="ctl active" title="Save the watch" data-tip="Save the watch on the server">Save</button>
+            </div>
+        </div>
+        <div id="case-pick" class="sb-float sb-form hidden">
+            <header>
+                <h2>Add to case</h2>
+                <button data-ic="close" id="btn-case-pick-x" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <p id="case-pick-what" class="hint">&nbsp;</p>
+            <div id="case-pick-choose">
+                <label class="field"><span>Note</span>
+                    <textarea id="case-pick-note" maxlength="2000" rows="2" placeholder="Why it matters (optional)" data-tip="Why it matters, for whoever reads the case. Optional"></textarea></label>
+                <label class="field"><span>Find an open case, or name a new one</span>
+                    <input id="case-pick-find" type="text" maxlength="120" autocomplete="off" title="Find an open case, or the title of a new one"
+                           data-tip="Type to find an open case by its title or a player in it, or type the title of a new one"></label>
+                <div id="case-pick-rows" class="sb-rows"></div>
+                <p id="case-pick-err" class="sb-note hidden"></p>
+                <div class="sb-buttons">
+                    <button id="btn-case-pick-cancel" class="ctl" title="Close without adding it" data-tip="Close without adding it">Cancel</button>
+                    <button id="btn-case-pick-new" class="ctl active" title="Make a new case with that title and add this to it" data-tip="Make a new case with the title typed above, and add this to it">New case</button>
+                </div>
+            </div>
+            <div id="case-pick-done" class="hidden">
+                <p id="case-pick-said" class="sb-desc"></p>
+                <div class="sb-buttons">
+                    <button id="btn-case-pick-open" class="ctl" title="Open the case" data-tip="Go to the case file. A loaded replay stays loaded">Open case</button>
+                    <button id="btn-case-pick-done" class="ctl" title="Close this" data-tip="Close this and leave the recording to expire as usual">Close</button>
+                    <button data-may="locks.make" id="btn-case-pick-keep" class="ctl active hidden" title="Keep the recording past retention" data-tip="Make an evidence lock over this place and time, so it can still be replayed after the recording expires">Keep recording</button>
+                </div>
+            </div>
+        </div>
+        <div id="staff-form" class="sb-float hidden">
+            <header>
+                <h2 id="staff-form-title">Permissions</h2>
+                <button data-ic="close" id="btn-staff-form-x" class="ghost win-close" title="Close without saving" data-tip="Close without saving"></button>
+            </header>
+            <p id="staff-form-sub" class="hint"></p>
+            <div id="staff-form-roles" class="pick-row"></div>
+            <label id="staff-form-name" class="field"><span>Name</span>
+                <input id="staff-role-name" type="text" maxlength="32" autocomplete="off" title="What the role is called" data-tip="What the role is called"></label>
+            <div id="staff-form-groups"></div>
+            <p id="staff-form-note" class="sb-note hidden"></p>
+            <div class="sb-buttons">
+                <span id="staff-form-count" class="hint"></span>
+                <button data-ic="trash" id="btn-staff-role-delete" class="ctl sb-danger hidden" title="Delete this role" data-tip="Delete this role. Nobody may have it">Delete role</button>
+                <button id="btn-staff-cancel" class="ctl" title="Close without saving" data-tip="Close without saving">Cancel</button>
+                <button id="btn-staff-save" class="ctl active" title="Save, and it counts at once" data-tip="Save, and it counts at once">Save</button>
+            </div>
+        </div>
+        <div id="staff-add" class="sb-float sb-form hidden">
+            <header>
+                <h2>Add someone</h2>
+                <button data-ic="close" id="btn-staff-add-x" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <label class="field"><span>Name or character ID</span>
+                <input id="staff-add-find" type="text" maxlength="64" autocomplete="off" title="Find a player" data-tip="Two letters of a name are enough"></label>
+            <div id="staff-add-rows" class="sb-rows"></div>
+            <p id="staff-add-note" class="hint"></p>
+            <div class="sb-buttons"><button id="btn-staff-add-cancel" class="ctl" title="Close" data-tip="Close">Cancel</button></div>
+        </div>
+        <div id="logs-one" class="sb-float hidden">
+            <header>
+                <h2>Message</h2>
+                <button data-ic="close" id="btn-logs-one-x" class="ghost win-close" title="Close" data-tip="Close"></button>
+            </header>
+            <p id="logs-one-what" class="hint">&nbsp;</p>
+            <div id="logs-one-body"></div>
+            <div class="sb-buttons">
+                <button data-may="cases.edit" id="btn-logs-one-case" class="ctl hidden" title="Copy it into a case file" data-tip="Copy the words into a case file, where they stay after the log expires">Add to case</button>
+                <button id="btn-logs-one-talk" class="ctl active hidden" title="Read the conversation around it" data-tip="Go to the Logs screen, at this line of the conversation. A loaded replay stays loaded">Open conversation</button>
+            </div>
+        </div>
+        <div id="watch-toasts"></div>
+</div>
+<div id="outfit-overlay" class="hidden in-game">
+    <button id="btn-outfit-back" class="ctl outfit-exit"
+            title="Close the outfit view"
+            data-tip="Close the outfit view">Back</button>
+    <p class="hint">Drag to turn, scroll to zoom</p>
+</div>
+<div id="tooltip"></div>
+</template>
+</body>
+</html>
