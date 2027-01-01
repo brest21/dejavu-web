@@ -1,9 +1,10 @@
 {
  "shell": "b846e9c82acb",
- "newest": "0.277.1",
+ "newest": "0.277.2",
  "versions": {
   "0.276.0": "panel-a6845bfba37e.html",
   "0.277.0": "panel-079ee2f81f5b.html",
-  "0.277.1": "panel-fa2114df94ea.html"
+  "0.277.1": "panel-fa2114df94ea.html",
+  "0.277.2": "panel-b5db2470eb78.html"
  }
 }
