@@ -1,6 +1,6 @@
 {
- "shell": "5fb5813bf556",
- "newest": "0.279.2",
+ "shell": "d4d52c6df38c",
+ "newest": "0.280.0",
  "versions": {
   "0.276.0": "panel-a6845bfba37e.html",
   "0.277.0": "panel-079ee2f81f5b.html",
@@ -10,6 +10,7 @@
   "0.278.1": "panel-5a0f65ff088b.html",
   "0.279.0": "panel-4f3808c46ab9.html",
   "0.279.1": "panel-c6722fe49d77.html",
-  "0.279.2": "panel-cc0943fe9101.html"
+  "0.279.2": "panel-cc0943fe9101.html",
+  "0.280.0": "panel-b9728b3aeccc.html"
  }
 }
